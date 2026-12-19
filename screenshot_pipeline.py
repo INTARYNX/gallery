@@ -24,7 +24,7 @@ SSH_PORT = 22
 SSH_USER = "root"
 SSH_KEY_PATH = os.path.expanduser("~/.ssh/id_ed25519")
 REMOTE_DIR = "/opt/www/gallery_intarynx_com"
-SYNC_PATHS = ["index.html", "artworks.json", "intarynx.jpg", "favicon.ico", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "aperture", "artworks", "screenshots", "thumbs"]
+SYNC_PATHS = ["index.html", "style.css", "js", "artworks.json", "intarynx.jpg", "favicon.ico", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "aperture", "artworks", "screenshots", "thumbs"]
 
 # ── Git config ──
 GIT_ENABLED = True
@@ -160,18 +160,58 @@ def needs_upload(sftp, local: Path, remote: str):
         return True
 
 
-def sync_path(sftp, local: Path, remote: str):
+def sync_path(sftp, local: Path, remote: str) -> int:
+    uploaded = 0
     if local.is_file():
         if needs_upload(sftp, local, remote):
             remote_mkdirs(sftp, str(Path(remote).parent).replace("\\", "/"))
+            # put() writes the target file directly (no tmp+mv): the inode and
+            # its SELinux label are preserved.
             sftp.put(str(local), remote)
             print(f"[UP] {local} -> {remote}")
+            uploaded += 1
         else:
             print(f"[SKIP] {local} unchanged")
     elif local.is_dir():
         remote_mkdirs(sftp, remote)
         for child in local.iterdir():
-            sync_path(sftp, child, f"{remote}/{child.name}")
+            uploaded += sync_path(sftp, child, f"{remote}/{child.name}")
+    return uploaded
+
+
+def run_remote(client, command: str):
+    _, stdout, stderr = client.exec_command(command)
+    code = stdout.channel.recv_exit_status()
+    out = stdout.read().decode("utf-8", "replace").strip()
+    err = stderr.read().decode("utf-8", "replace").strip()
+    return code, out, err
+
+
+def repair_remote(client):
+    """Fix permissions and SELinux context after an upload (an upload that lost
+    the context, e.g. through /tmp, makes nginx answer 403)."""
+    quoted = f"'{REMOTE_DIR}'"
+    for command, label in (
+        (f"chmod -R a+rX {quoted}", "permissions"),
+        (f"chcon -R --reference={quoted} {quoted}", "SELinux context"),
+    ):
+        code, out, err = run_remote(client, command)
+        if code != 0:
+            raise RuntimeError(f"[DEPLOY] {label} failed: {err or out}")
+
+
+def verify_remote(client):
+    quoted = f"'{REMOTE_DIR}'"
+    code, out, err = run_remote(client, f"sudo -u nginx test -r {quoted}/index.html")
+    if code != 0:
+        raise RuntimeError(f"[DEPLOY] nginx cannot read {REMOTE_DIR}/index.html: {err or out}")
+    code, out, err = run_remote(
+        client,
+        "curl -s -o /dev/null -w '%{http_code}' --resolve gallery.intarynx.com:443:127.0.0.1 https://gallery.intarynx.com/",
+    )
+    if code != 0 or out != "200":
+        raise RuntimeError(f"[DEPLOY] https check failed (code={code}, http={out!r}, err={err})")
+    print("[DEPLOY] nginx read + HTTP 200 verified")
 
 
 def sync_to_server():
@@ -179,39 +219,57 @@ def sync_to_server():
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(SSH_HOST, port=SSH_PORT, username=SSH_USER, key_filename=SSH_KEY_PATH, allow_agent=False, look_for_keys=False)
-    sftp = client.open_sftp()
+    uploaded = 0
     try:
-        for p in SYNC_PATHS:
-            local = Path(p)
-            if not local.exists():
-                print(f"[SKIP] {p} does not exist locally")
-                continue
-            sync_path(sftp, local, f"{REMOTE_DIR}/{p}")
+        sftp = client.open_sftp()
+        try:
+            for p in SYNC_PATHS:
+                local = Path(p)
+                if not local.exists():
+                    print(f"[SKIP] {p} does not exist locally")
+                    continue
+                uploaded += sync_path(sftp, local, f"{REMOTE_DIR}/{p}")
+        finally:
+            sftp.close()
+        if uploaded:
+            print(f"[DEPLOY] {uploaded} file(s) uploaded, repairing permissions/context")
+            repair_remote(client)
+        verify_remote(client)
     finally:
-        sftp.close()
         client.close()
     print("=== Sync complete ===")
 
 
 # ── Git sync ──
-def git_sync():
+def git_sync() -> bool:
+    """Commit and push, then make sure nothing is left ahead of origin."""
     if not GIT_ENABLED:
-        return
+        return True
     print("\n=== Git sync ===")
     try:
         status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=True)
-        if not status.stdout.strip():
+        if status.stdout.strip():
+            subprocess.run(["git", "add", "-A"], check=True)
+            msg = f"Update gallery {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+            subprocess.run(["git", "commit", "-m", msg], check=True)
+            subprocess.run(["git", "push", "origin", GIT_BRANCH], check=True)
+            print(f"[GIT] Pushed: {msg}")
+        else:
             print("[GIT] Nothing to commit")
-            return
-        subprocess.run(["git", "add", "-A"], check=True)
-        msg = f"Update gallery {datetime.now().strftime('%Y-%m-%d %H:%M')}"
-        subprocess.run(["git", "commit", "-m", msg], check=True)
-        subprocess.run(["git", "push", "origin", GIT_BRANCH], check=True)
-        print(f"[GIT] Pushed: {msg}")
+        ahead = subprocess.run(
+            ["git", "rev-list", "--count", f"origin/{GIT_BRANCH}..HEAD"],
+            capture_output=True, text=True, check=True,
+        )
+        if ahead.stdout.strip() != "0":
+            print("[GIT ERR] Local commits are not pushed to origin")
+            return False
+        return True
     except subprocess.CalledProcessError as e:
         print(f"[GIT ERR] {e}")
+        return False
     except FileNotFoundError:
         print("[GIT ERR] git not found in PATH")
+        return False
 
 
 async def main():
@@ -238,8 +296,12 @@ async def main():
     print("\n=== Building thumbnails ===")
     build_thumbs()
 
+    # Commit and push first: what goes to production is always a pushed commit.
+    if not git_sync():
+        print("[STOP] Git sync failed; nothing was deployed.")
+        raise SystemExit(1)
+
     sync_to_server()
-    git_sync()
 
 
 if __name__ == "__main__":
