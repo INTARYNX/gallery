@@ -1,5 +1,6 @@
 import os
 import json
+import hashlib
 import shutil
 import asyncio
 import subprocess
@@ -152,31 +153,29 @@ def remote_mkdirs(sftp, path):
             sftp.mkdir(cur)
 
 
-def needs_upload(sftp, local: Path, remote: str):
-    try:
-        rstat = sftp.stat(remote)
-        return local.stat().st_size != rstat.st_size or local.stat().st_mtime > rstat.st_mtime
-    except FileNotFoundError:
-        return True
-
-
-def sync_path(sftp, local: Path, remote: str) -> int:
-    uploaded = 0
-    if local.is_file():
-        if needs_upload(sftp, local, remote):
-            remote_mkdirs(sftp, str(Path(remote).parent).replace("\\", "/"))
-            # put() writes the target file directly (no tmp+mv): the inode and
-            # its SELinux label are preserved.
-            sftp.put(str(local), remote)
-            print(f"[UP] {local} -> {remote}")
-            uploaded += 1
+def local_files():
+    """(local path, remote-relative posix path) for every file under SYNC_PATHS."""
+    files = []
+    for entry in SYNC_PATHS:
+        local = Path(entry)
+        if not local.exists():
+            print(f"[SKIP] {entry} does not exist locally")
+            continue
+        if local.is_file():
+            files.append((local, entry))
         else:
-            print(f"[SKIP] {local} unchanged")
-    elif local.is_dir():
-        remote_mkdirs(sftp, remote)
-        for child in local.iterdir():
-            uploaded += sync_path(sftp, child, f"{remote}/{child.name}")
-    return uploaded
+            for child in sorted(local.rglob("*")):
+                if child.is_file():
+                    files.append((child, entry + "/" + child.relative_to(local).as_posix()))
+    return files
+
+
+def local_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def run_remote(client, command: str):
@@ -185,6 +184,23 @@ def run_remote(client, command: str):
     out = stdout.read().decode("utf-8", "replace").strip()
     err = stderr.read().decode("utf-8", "replace").strip()
     return code, out, err
+
+
+def remote_hashes(client):
+    """SHA-256 of every remote file, so unchanged files are never re-uploaded
+    (mtime is not reliable across a Windows checkout and the Linux server)."""
+    code, out, err = run_remote(client, f"cd '{REMOTE_DIR}' && find . -type f -exec sha256sum {{}} +")
+    if code != 0:
+        raise RuntimeError(f"[DEPLOY] remote hash listing failed: {err or out}")
+    hashes = {}
+    for line in out.splitlines():
+        if len(line) < 66 or line[64:66] not in ("  ", " *"):
+            continue
+        name = line[66:]
+        if name.startswith("./"):
+            name = name[2:]
+        hashes[name] = line[:64]
+    return hashes
 
 
 def repair_remote(client):
@@ -220,19 +236,26 @@ def sync_to_server():
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(SSH_HOST, port=SSH_PORT, username=SSH_USER, key_filename=SSH_KEY_PATH, allow_agent=False, look_for_keys=False)
     uploaded = 0
+    unchanged = 0
     try:
+        remote = remote_hashes(client)
         sftp = client.open_sftp()
         try:
-            for p in SYNC_PATHS:
-                local = Path(p)
-                if not local.exists():
-                    print(f"[SKIP] {p} does not exist locally")
+            for local, rel in local_files():
+                if remote.get(rel) == local_sha256(local):
+                    unchanged += 1
                     continue
-                uploaded += sync_path(sftp, local, f"{REMOTE_DIR}/{p}")
+                remote_path = f"{REMOTE_DIR}/{rel}"
+                remote_mkdirs(sftp, str(Path(remote_path).parent).replace("\\", "/"))
+                # put() writes the target file directly (no tmp+mv): the inode
+                # and its SELinux label are preserved.
+                sftp.put(str(local), remote_path)
+                print(f"[UP] {rel}")
+                uploaded += 1
         finally:
             sftp.close()
+        print(f"[DEPLOY] {uploaded} file(s) uploaded, {unchanged} unchanged")
         if uploaded:
-            print(f"[DEPLOY] {uploaded} file(s) uploaded, repairing permissions/context")
             repair_remote(client)
         verify_remote(client)
     finally:
