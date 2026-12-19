@@ -11,6 +11,7 @@ import paramiko
 NEW_DIR = Path("new")
 ARTWORKS_DIR = Path("artworks")
 SCREENSHOTS_DIR = Path("screenshots")
+THUMBS_DIR = Path("thumbs")
 FOUND_DIR = Path("found")
 JSON_FILE = Path("artworks.json")
 WAIT_SECONDS = 10
@@ -23,7 +24,7 @@ SSH_PORT = 22
 SSH_USER = "root"
 SSH_KEY_PATH = os.path.expanduser("~/.ssh/id_ed25519")
 REMOTE_DIR = "/opt/www/gallery_intarynx_com"
-SYNC_PATHS = ["index.html", "artworks.json", "intarynx.jpg", "favicon.ico", "artworks", "screenshots"]
+SYNC_PATHS = ["index.html", "artworks.json", "intarynx.jpg", "favicon.ico", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "aperture", "artworks", "screenshots", "thumbs"]
 
 # ── Git config ──
 GIT_ENABLED = True
@@ -84,6 +85,9 @@ def move_orphans():
 
 async def capture(playwright, html_file: Path):
     out = SCREENSHOTS_DIR / f"{html_file.stem}.png"
+    if html_file.stem == "aperture":
+        print(f"[SKIP] {html_file.name} (rendered live on the gallery page)")
+        return
     if out.exists():
         print(f"[SKIP] {html_file.name} (already exists)")
         return
@@ -105,6 +109,29 @@ async def capture(playwright, html_file: Path):
     await page.screenshot(path=str(out), full_page=False)
     await browser.close()
     print(f"[OK] {html_file.name} -> {out}")
+
+
+# ── Thumbnails (WebP) ──
+def make_thumb(png: Path):
+    """Build a lightweight WebP thumbnail for a screenshot."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("[WARN] Pillow not installed: thumbnails skipped (pip install pillow)")
+        return
+    out = THUMBS_DIR / f"{png.stem}.webp"
+    if out.exists() and out.stat().st_mtime >= png.stat().st_mtime:
+        return
+    im = Image.open(png).convert("RGB")
+    im.thumbnail((480, 480), Image.Resampling.LANCZOS)
+    im.save(out, "WEBP", quality=72, method=4)
+    print(f"[THUMB] {png.name} -> {out}")
+
+
+def build_thumbs():
+    THUMBS_DIR.mkdir(exist_ok=True)
+    for png in SCREENSHOTS_DIR.glob("*.png"):
+        make_thumb(png)
 
 
 # ── SSH sync ──
@@ -189,6 +216,7 @@ def git_sync():
 
 async def main():
     SCREENSHOTS_DIR.mkdir(exist_ok=True)
+    THUMBS_DIR.mkdir(exist_ok=True)
     ARTWORKS_DIR.mkdir(exist_ok=True)
 
     print("\n=== Importing new files ===")
@@ -206,6 +234,9 @@ async def main():
                     await capture(p, f)
                 except Exception as e:
                     print(f"[ERR] {f.name}: {e}")
+
+    print("\n=== Building thumbnails ===")
+    build_thumbs()
 
     sync_to_server()
     git_sync()

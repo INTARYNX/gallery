@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aperture</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #canvas { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, 100vh); height: min(100vw, 100vh); }
+  #bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: rgba(0,0,0,.78); border: 1px solid rgba(255,255,255,.35); color: #fff; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; backdrop-filter: blur(4px); max-width: calc(100vw - 16px); white-space: nowrap; }
+  #bar[hidden] { display: none; }
+  #bar button { background: #fff; color: #000; border: 1px solid #fff; width: 24px; height: 24px; font: inherit; font-weight: 700; cursor: pointer; line-height: 1; padding: 0; }
+  #bar button:hover:not(:disabled) { background: #000; color: #fff; }
+  #bar button:disabled { opacity: .25; cursor: default; }
+  #bar .label { font-weight: 700; letter-spacing: .03em; }
+  #bar .seed { opacity: .75; }
+  #bar a { color: #fff; text-decoration: underline; }
+  #bar a:hover { opacity: .8; }
+  #empty { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; color: #fff; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+  @media (max-width: 600px) { #bar { bottom: 8px; gap: 6px; font-size: 10px; } #bar .seed { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="bar" hidden>
+  <button id="older" type="button" aria-label="Older piece" title="Older">&#8249;</button>
+  <span class="label" id="label"></span>
+  <span class="seed" id="seed"></span>
+  <button id="newer" type="button" aria-label="Newer piece" title="Newer">&#8250;</button>
+  <a id="post" href="#" target="_blank" rel="noopener noreferrer" hidden>Bluesky &#8599;</a>
+</div>
+<div id="empty">No published piece yet</div>
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const EMBED = params.has('embed');
+  const bar = document.getElementById('bar');
+  const label = document.getElementById('label');
+  const seedEl = document.getElementById('seed');
+  const postEl = document.getElementById('post');
+  const olderBtn = document.getElementById('older');
+  const newerBtn = document.getElementById('newer');
+  let entries = [];
+  let index = 0;
+
+  function updateBar(entry) {
+    bar.hidden = EMBED;
+    label.textContent = entry.name + ' #' + entry.tag;
+    seedEl.textContent = 'seed ' + entry.seed;
+    if (entry.post) {
+      postEl.href = entry.post;
+      postEl.hidden = false;
+    } else {
+      postEl.hidden = true;
+    }
+    olderBtn.disabled = index >= entries.length - 1;
+    newerBtn.disabled = index <= 0;
+  }
+
+  function setSeedUrl(seed) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('seed', seed);
+    url.searchParams.set('readonly', '1');
+    history.replaceState(null, '', url);
+  }
+
+  function show(nextIndex) {
+    if (nextIndex < 0 || nextIndex >= entries.length) return;
+    index = nextIndex;
+    const entry = entries[index];
+    updateBar(entry);
+    setSeedUrl(entry.seed);
+    if (window.aperture && typeof window.aperture.regenerate === 'function') {
+      window.aperture.regenerate(entry.seed);
+    }
+  }
+
+  olderBtn.addEventListener('click', () => show(index + 1));
+  newerBtn.addEventListener('click', () => show(index - 1));
+
+  (async function init() {
+    try {
+      const response = await fetch('../aperture/published.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      entries = await response.json();
+    } catch (error) {
+      console.error('published pieces not found:', error);
+      entries = [];
+    }
+    if (!Array.isArray(entries) || entries.length === 0) {
+      document.getElementById('empty').style.display = 'flex';
+      return;
+    }
+    const wanted = params.get('seed');
+    const found = entries.findIndex((entry) => entry.seed === wanted);
+    index = found >= 0 ? found : 0;
+    const entry = entries[index];
+    updateBar(entry);
+    setSeedUrl(entry.seed);
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '../aperture/src/main.js?v=2';
+    document.body.appendChild(script);
+  })();
+})();
+</script>
+</body>
+</html>

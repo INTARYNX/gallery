@@ -1,5 +1,9 @@
 [
   {
+    "id": "aperture",
+    "title": "Aperture"
+  },
+  {
     "id": "zufall_invaders",
     "title": "Zufall Invaders"
   },

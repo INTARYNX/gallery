@@ -1,0 +1,39 @@
+// Configuration de la composition.
+// Pour changer l'allure d'un rôle, il suffit de modifier cette liste :
+// les identifiants doivent correspondre à des motifs enregistrés
+// (voir src/motifs/index.js). Les motifs absents d'ici restent disponibles
+// dans le registre mais ne sont jamais tirés.
+
+export const ROLE_MOTIFS = {
+  hero: ['cube', 'pyramid', 'sphere', 'surface', 'torus', 'aevum', 'fern'],
+  support: ['grid', 'waves', 'diagonals', 'complexWaves', 'waveSpiral', 'surface', 'ectoplasm', 'corridor'],
+  breath: ['grid']
+};
+
+// Générateurs : la source de hasard qui fonde toute la composition.
+// Le Rorschach n'en est qu'un membre : la composition tire son générateur
+// au sort à chaque graine. Pour ajouter une famille de hasard : créer
+// src/generators/monGenerateur.js, l'importer dans src/generators/index.js,
+// puis ajouter son identifiant ici.
+export const GENERATORS = ['rorschach', 'flame', 'lights', 'aevum', 'columns'];
+
+// Couche CRT « triad » : l'art traverse un masque triad et devient instable.
+// Quand elle est active, elle remplace les scanlines et le bruit de postfx.
+export const CRT = {
+  enabled: true,
+  maxSize: 900,        // résolution de travail : au-delà, le coût par image explose
+  cellsAcross: 120,    // cellules triad par côté (cellules de 6 px sur un canevas de 720)
+  maskChanges: 3,      // changements de masque par boucle (multiple de 3 : le masque revient au point de départ)
+  brightnessCycles: 3, // oscillations de luminosité par boucle
+  jitter: 8,           // secousses par boucle
+  tears: 3,            // déchirures par boucle
+  inverts: 1,          // inversions par boucle
+  dim: 2,              // baisses de luminosité par boucle
+  gain: 1.2,           // luminosité avant le masque : l'art est très sombre
+  glow: 0.3,           // intensité du halo
+  rollCrossings: 1     // traversées de l'écran par boucle pour la barre de roll (0 : pas de barre)
+};
+
+// Durée d'une boucle, en secondes : la page rejoue le même mouvement à
+// l'identique, sans couture.
+export const LOOP_SECONDS = 10;

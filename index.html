@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loading">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/intarynx.jpg">
-    <link rel="icon" type="image/jpeg" sizes="192x192" href="/intarynx.jpg">
-    <link rel="icon" type="image/jpeg" sizes="512x512" href="/intarynx.jpg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2">
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png?v=2">
 
     <title>Intarynx's Gallery - Generative Canvas at the Edge of Algorithms & Aesthetics</title>
     <meta name="description" content="Conjuring pixelated visions. Generative canvas at the edge of algorithms, aesthetics, and not taking itself too seriously. Subtlety isn't my forte.">
@@ -36,11 +36,17 @@
 
     <link rel="canonical" href="https://gallery.intarynx.com/">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        window.__fontCss = new Promise(function (resolve) {
+            var done = false;
+            window.__fontCssReady = function () { if (!done) { done = true; resolve(); } };
+            setTimeout(window.__fontCssReady, 1500);
+        });
+    </script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet';window.__fontCssReady();" onerror="window.__fontCssReady();">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap"></noscript>
 
     <script type="application/ld+json">
     {
@@ -73,6 +79,16 @@
             width: 100%; height: 100%;
             z-index: 0;
             opacity: 0.35;
+            pointer-events: none;
+            background: #fff;
+            overflow: hidden;
+        }
+        #bg canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            display: block;
+            opacity: 0;
             pointer-events: none;
         }
 
@@ -235,7 +251,10 @@
             color: #fff;
             transform: rotate(-2deg);
         }
-        .random-btn i { font-size: 14px; }
+        .random-btn svg { width: 15px; height: 15px; }
+        .nav-btn svg { width: 14px; height: 14px; }
+        .btn svg { width: 13px; height: 13px; vertical-align: -2px; }
+        .icon { flex-shrink: 0; }
 
         /* ── Gallery Grid ── */
         .gallery {
@@ -248,7 +267,7 @@
             cursor: pointer;
             border: 2px solid rgba(0,0,0,0.15);
             background: #fff;
-            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+            transition: border-color 0.1s linear, box-shadow 0.1s linear;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -256,8 +275,7 @@
 
         .art-card:hover {
             border-color: #000;
-            transform: translateY(-3px);
-            box-shadow: 6px 6px 0 #000;
+            box-shadow: 4px 4px 0 #000;
         }
 
         .art-thumb {
@@ -286,22 +304,36 @@
         .art-thumb-placeholder {
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, #f0f0f0 0%, #e8e8e8 50%, #f0f0f0 100%);
+            background: linear-gradient(100deg, #e2e2e2 0%, #f6f6f6 50%, #e2e2e2 100%);
             background-size: 200% 100%;
             animation: shimmer 1.5s infinite linear;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #aaa;
+            padding: 0 10px;
+            color: #666;
             font-family: 'JetBrains Mono', 'Courier New', monospace;
             font-size: 10px;
             letter-spacing: 0.15em;
             text-transform: uppercase;
+            text-align: center;
         }
+        .art-thumb-placeholder::after {
+            content: 'Loading…';
+            animation: loadPulse 1.1s ease-in-out infinite alternate;
+        }
+        .art-thumb-placeholder.no-preview::after { content: none; }
 
         @keyframes shimmer {
             0% { background-position: 200% 0; }
             100% { background-position: -200% 0; }
+        }
+        @keyframes loadPulse {
+            from { opacity: 0.4; }
+            to { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .art-thumb-placeholder, .art-thumb-placeholder::after { animation: none; }
         }
 
         .art-info {
@@ -342,6 +374,101 @@
             text-transform: uppercase;
         }
 
+        /* ── View switch ── */
+        .section { margin-bottom: 38px; }
+        .section[hidden] { display: none; }
+        .view-bar {
+            display: flex; align-items: stretch; justify-content: space-between; gap: 16px;
+            background: #fff; border: 2px solid #000; margin-bottom: 22px;
+        }
+        .view-tabs { display: flex; min-width: 0; }
+        .view-tab {
+            appearance: none; border: 0; border-right: 2px solid #000; border-radius: 0;
+            background: #fff; color: #000; padding: 12px 22px; cursor: pointer;
+            font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 800;
+            letter-spacing: 0.12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .view-tab:last-child { border-right: 0; }
+        .view-tab.active { background: #000; color: #fff; }
+        .view-tab:not(.active):hover { background: #f0f0f0; }
+        .view-tab:focus-visible { outline: 3px solid #000; outline-offset: -3px; }
+        .view-tab .view-count { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.6; }
+        .view-meta {
+            display: flex; align-items: center; padding: 0 18px; min-width: 0;
+            font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px;
+            letter-spacing: 0.12em; text-transform: uppercase; color: #666;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .view-meta:empty { display: none; }
+
+        /* ── Aperture room ── */
+        .aperture-room {
+            display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+            background: #000; color: #fff; border: 2px solid #000; cursor: pointer;
+            transition: box-shadow 0.1s linear;
+        }
+        .aperture-room:hover { box-shadow: 5px 5px 0 #000; }
+        .aperture-room:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+        .aperture-stage { background: #000; border-right: 1px solid rgba(255,255,255,0.25); overflow: hidden; aspect-ratio: 1 / 1; }
+        .aperture-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .aperture-info {
+            padding: 28px 34px; display: flex; flex-direction: column; align-items: flex-start;
+            justify-content: center; gap: 16px; min-width: 0;
+        }
+        .aperture-tag {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: clamp(22px, 3vw, 34px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+            color: #fff;
+        }
+        .aperture-detail {
+            font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px;
+            letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); min-height: 1em;
+        }
+        .aperture-archive { margin-top: 24px; }
+        .aperture-archive[hidden] { display: none; }
+        .aperture-archive-head {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 8px 12px;
+            background: #fff; border: 2px solid #000;
+            font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px;
+            letter-spacing: 0.14em; text-transform: uppercase; color: #555;
+        }
+        .aperture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .aperture-card {
+            cursor: pointer; border: 2px solid rgba(0,0,0,0.15); background: #fff;
+            display: flex; flex-direction: column; overflow: hidden;
+            transition: border-color 0.1s linear, box-shadow 0.1s linear;
+        }
+        .aperture-card:hover { border-color: #000; box-shadow: 4px 4px 0 #000; }
+        .aperture-card:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+        .aperture-card img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #000; }
+        .aperture-card-title {
+            padding: 10px 12px; font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 12px; font-weight: 700; letter-spacing: -0.01em; color: #000;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .aperture-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .aperture-btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
+            border: 2px solid #fff; background: #000; color: #fff; text-decoration: none;
+            font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+            transition: background 0.1s linear, color 0.1s linear, transform 0.1s linear;
+        }
+        .aperture-btn[hidden] { display: none; }
+        .aperture-btn.primary { background: #fff; color: #000; }
+        .aperture-btn:hover { background: #fff; color: #000; transform: rotate(-1deg); }
+        .aperture-btn.primary:hover { background: #000; color: #fff; }
+        @media (max-width: 860px) {
+            .aperture-room { grid-template-columns: 1fr; }
+            .aperture-stage { border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.25); }
+            .aperture-info { padding: 24px 22px; }
+            .view-bar { flex-wrap: wrap; gap: 0; }
+            .view-tabs { flex: 1 1 100%; }
+            .view-tab { flex: 1 1 50%; justify-content: center; }
+            .view-meta { width: 100%; padding: 10px 18px 12px; }
+        }
+
         /* ── Footer ── */
         footer {
             position: fixed;
@@ -368,6 +495,7 @@
             flex-direction: column;
         }
         .modal.active { display: flex; }
+        html.modal-open, body.modal-open { overflow: hidden; }
 
         .modal-header {
             padding: 14px 20px;
@@ -488,7 +616,10 @@
         /* ── Mobile ── */
         @media (max-width: 600px) {
             .page-inner { padding: 0 14px; }
-            header { padding: 18px 16px 14px; gap: 12px; }
+            header { padding: 18px 16px 14px; gap: 12px; background: #fff; backdrop-filter: none; }
+            .modal { backdrop-filter: none; }
+            .grain { display: none; }
+            .art-thumb-placeholder { animation: none; }
             .social-link span { display: none; }
             .gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
             .art-info { padding: 10px 12px; }
@@ -501,14 +632,85 @@
             .modal-content { padding-bottom: 60px; }
             .source-panel { padding-bottom: 60px; }
         }
+
+        /* ── Intro loader ── */
+        html.loading, html.loading body { overflow: hidden; }
+        html.loading { scrollbar-gutter: stable; }
+        #loader {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+            background: #fff;
+            opacity: 1; transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            border: 2px solid #000; object-fit: cover;
+            filter: grayscale(1) contrast(1.1);
+        }
+        .loader-bar {
+            position: relative; overflow: hidden;
+            width: 150px; height: 8px;
+            border: 2px solid #000; background: #fff;
+        }
+        .loader-bar span {
+            position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+            background: #000;
+            animation: loaderSlide 1.1s cubic-bezier(0.65, 0.05, 0.36, 1) infinite;
+        }
+        @keyframes loaderSlide {
+            0% { transform: translateX(-105%); }
+            100% { transform: translateX(260%); }
+        }
+        .loader-text {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 0.2em; text-transform: uppercase; color: #000;
+            animation: loadPulse 1.1s ease-in-out infinite alternate;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .loader-bar span { animation: none; width: 100%; }
+            .loader-text { animation: none; }
+        }
     </style>
+    <noscript><style>#loader { display: none; } html.loading, html.loading body { overflow: auto; }</style></noscript>
 
     <!-- Umami Analytics -->
     <script defer src="https://analytics.mintaka.cc/script.js" data-website-id="243e8811-b541-4bbd-8fc7-606a17e0c4f3"></script>
 </head>
 <body>
 
-<canvas id="bg"></canvas>
+<div id="loader" role="status" aria-live="polite">
+    <img class="loader-avatar" src="intarynx.jpg" alt="" aria-hidden="true">
+    <div class="loader-bar" aria-hidden="true"><span></span></div>
+    <div class="loader-text">Loading…</div>
+</div>
+<script>
+(function () {
+    var el = document.getElementById('loader');
+    var root = document.documentElement;
+    var shownAt = performance.now();
+    var hidden = false;
+    var resolveDone;
+    window.__loaderDone = new Promise(function (resolve) { resolveDone = resolve; });
+    var finish = function () {
+        if (hidden) return;
+        hidden = true;
+        clearTimeout(failSafe);
+        var wait = Math.max(0, 350 - (performance.now() - shownAt));
+        setTimeout(function () {
+            el.classList.add('done');
+            root.classList.remove('loading');
+            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+            resolveDone();
+        }, wait);
+    };
+    var failSafe = setTimeout(finish, 8000);
+    window.__hideLoader = finish;
+})();
+</script>
+
+<div id="bg" aria-hidden="true"></div>
 <div class="grain"></div>
 
 <div class="page">
@@ -529,6 +731,35 @@
     </header>
 
     <div class="page-inner">
+        <div class="view-bar">
+            <nav class="view-tabs" role="tablist" aria-label="Gallery sections">
+                <button class="view-tab active" id="tabAperture" type="button" role="tab" aria-selected="true" aria-controls="apertureSection">Aperture</button>
+                <button class="view-tab" id="tabCanvases" type="button" role="tab" aria-selected="false" aria-controls="canvasesSection">Canvases <span class="view-count" id="canvasCount"></span></button>
+            </nav>
+            <span class="view-meta" id="apertureMeta">Published on Bluesky</span>
+        </div>
+
+        <section class="section" id="apertureSection" role="tabpanel" aria-labelledby="tabAperture">
+            <article class="aperture-room" id="apertureCard" tabindex="0" role="button" aria-label="Open Aperture">
+                <div class="aperture-stage">
+                    <img id="apertureThumb" alt="Aperture" width="480" height="480" decoding="async" fetchpriority="high">
+                </div>
+                <div class="aperture-info">
+                    <div class="aperture-tag" id="apertureTag">Aperture</div>
+                    <div class="aperture-detail" id="apertureDetail"></div>
+                    <div class="aperture-actions">
+                        <button class="aperture-btn primary" id="apertureOpen" type="button">Open player</button>
+                        <a class="aperture-btn" id="apertureBluesky" href="https://bsky.app/profile/intarynx.bsky.social" target="_blank" rel="noopener noreferrer" hidden>View on Bluesky ↗</a>
+                    </div>
+                </div>
+            </article>
+            <div class="aperture-archive" id="apertureArchive" hidden>
+                <div class="aperture-archive-head">Previous pieces</div>
+                <div class="aperture-grid" id="apertureGrid"></div>
+            </div>
+        </section>
+
+        <section class="section" id="canvasesSection" role="tabpanel" aria-labelledby="tabCanvases" hidden>
         <div class="search-wrap">
             <div class="search-field">
                 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -539,12 +770,13 @@
                 <span class="search-counter" id="searchCounter"></span>
             </div>
             <button class="random-btn" id="randomBtn" aria-label="Open a random canvas">
-                <i class="fa-solid fa-dice"></i>
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM7.5 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm0-9A1.5 1.5 0 1 1 9 7.5 1.5 1.5 0 0 1 7.5 9zm4.5 4.5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm4.5 4.5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm0-9A1.5 1.5 0 1 1 18 7.5a1.5 1.5 0 0 1-1.5 1.5z"/></svg>
                 <span>Random</span>
             </button>
         </div>
 
-        <div class="gallery" id="gallery" aria-label="Generative Art Gallery"></div>
+            <div class="gallery" id="gallery" aria-label="Generative Art Gallery"></div>
+        </section>
     </div>
 </div>
 
@@ -554,9 +786,9 @@
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-header">
-        <button class="nav-btn" id="prevBtn" aria-label="Previous artwork"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn" id="prevBtn" aria-label="Previous artwork"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
         <h2 class="modal-title" id="modalTitle"></h2>
-        <button class="nav-btn" id="nextBtn" aria-label="Next artwork"><i class="fa-solid fa-chevron-right"></i></button>
+        <button class="nav-btn" id="nextBtn" aria-label="Next artwork"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
         <div class="modal-actions">
             <button class="btn" id="sourceBtn">View Source</button>
         </div>
@@ -573,8 +805,8 @@
         <pre class="source-code" id="sourceCode"></pre>
     </div>
     <div class="mobile-actions">
-        <button class="btn" id="mobileSourceBtn"><i class="fa-solid fa-code"></i> <span id="mobileSourceLabel">View Source</span></button>
-        <button class="btn" id="mobileCopyBtn"><i class="fa-solid fa-copy"></i> Copy Code</button>
+        <button class="btn" id="mobileSourceBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> <span id="mobileSourceLabel">View Source</span></button>
+        <button class="btn" id="mobileCopyBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Code</button>
     </div>
 </div>
 
@@ -583,8 +815,7 @@
    BACKGROUND — dubnobasswithmyheadman style
 ══════════════════════════════════════════════ */
 (function () {
-    const cv = document.getElementById('bg');
-    const ctx = cv.getContext('2d');
+    const bg = document.getElementById('bg');
 
     let WORDS = ['generative','art','code','retro','visual','loop','signal','wave','drift','pulse'];
 
@@ -595,15 +826,18 @@
     let W, H;
 
     function resize() {
-        W = cv.width  = window.innerWidth;
-        H = cv.height = window.innerHeight;
+        W = window.innerWidth;
+        H = window.innerHeight;
     }
     resize();
 
-    function makeOff() {
-        const oc = document.createElement('canvas');
-        oc.width = W; oc.height = H;
-        return oc.getContext('2d');
+    function makeLayerCanvas() {
+        const el = document.createElement('canvas');
+        el.width = W;
+        el.height = H;
+        el.style.opacity = '0';
+        bg.appendChild(el);
+        return el;
     }
 
     function renderDenseZone(o) {
@@ -657,9 +891,9 @@
             const bw=rnd(W*0.15,W*0.5), bh=rnd(H*0.08,H*0.25);
             const sz=rnd(8,18);
             o.fillStyle='#080808'; o.globalAlpha=1;
+            o.font=`bold ${sz}px monospace`;
             for (let ly=by; ly<by+bh+sz; ly+=sz*rnd(0.55,0.75))
                 for (let lx=bx; lx<bx+bw+sz*2; lx+=sz*rnd(0.55,0.8)) {
-                    o.font=`bold ${sz}px monospace`;
                     o.fillText(pick(WORDS).charAt(ri(0,6)), lx, ly);
                 }
         }
@@ -685,9 +919,11 @@
                     o.fillStyle='#080808'; o.globalAlpha=1;
                     for (let i=0;i<cc;i++) {
                         const angle=(i/cc)*Math.PI*2+circlePhase;
-                        o.save(); o.translate(cx,cy); o.rotate(angle-Math.PI/2);
-                        o.fillText(word[i%word.length],0,-rr); o.restore();
+                        const c=Math.cos(angle-Math.PI/2), s=Math.sin(angle-Math.PI/2);
+                        o.setTransform(c,s,-s,c,cx,cy);
+                        o.fillText(word[i%word.length],0,-rr);
                     }
+                    o.setTransform(1,0,0,1,0,0);
                 } else if (type<0.55) {
                     const sA=rnd(0,Math.PI*2), eA=sA+rnd(Math.PI*0.3,Math.PI*2);
                     o.beginPath(); o.arc(cx,cy,rr,sA,eA);
@@ -700,19 +936,22 @@
                     o.fillStyle='#000'; o.globalAlpha=1;
                     for (let i=0;i<cc;i++) {
                         const angle=sA+(i/cc)*span+circlePhase;
-                        o.save(); o.translate(cx,cy); o.rotate(angle-Math.PI/2);
-                        o.fillText(word[i%word.length],0,-rr); o.restore();
+                        const c=Math.cos(angle-Math.PI/2), s=Math.sin(angle-Math.PI/2);
+                        o.setTransform(c,s,-s,c,cx,cy);
+                        o.fillText(word[i%word.length],0,-rr);
                     }
+                    o.setTransform(1,0,0,1,0,0);
                 } else {
                     const sA=rnd(0,Math.PI*2), span=rnd(Math.PI*0.2,Math.PI*0.9);
                     const cc=Math.floor((span*rr)/(sz*0.3));
                     o.font=`bold ${sz}px monospace`; o.fillStyle='#000'; o.globalAlpha=1;
                     for (let i=0;i<cc;i++) {
                         const angle=sA+(i/cc)*span+circlePhase;
-                        o.save(); o.translate(cx,cy); o.rotate(angle-Math.PI/2);
+                        const c=Math.cos(angle-Math.PI/2), s=Math.sin(angle-Math.PI/2);
+                        o.setTransform(c,s,-s,c,cx,cy);
                         for (let d=-sz*0.5;d<sz*0.5;d+=sz*0.25) o.fillText(word[i%word.length],0,-rr+d);
-                        o.restore();
                     }
+                    o.setTransform(1,0,0,1,0,0);
                 }
             }
         }
@@ -774,75 +1013,158 @@
         o.globalAlpha=1;
     }
 
+    const LAYER_ORDER = ['text', 'blocks', 'circles', 'scribbles'];
     let layers;
     function initLayers() {
-        layers = {
-            text:      {cur:makeOff(), prev:makeOff(), alpha:0, blending:false},
-            blocks:    {cur:makeOff(), prev:makeOff(), alpha:0, blending:false},
-            circles:   {cur:makeOff(), prev:makeOff(), alpha:0, blending:false},
-            scribbles: {cur:makeOff(), prev:makeOff(), alpha:0, blending:false},
-        };
+        bg.innerHTML = '';
+        layers = {};
+        LAYER_ORDER.forEach((key, index) => {
+            const base = makeLayerCanvas();
+            const target = makeLayerCanvas();
+            const z = index * 2;
+            base.style.zIndex = String(z);
+            target.style.zIndex = String(z + 1);
+            layers[key] = {
+                base, target,
+                baseCtx: base.getContext('2d'),
+                targetCtx: target.getContext('2d'),
+                alpha: 0, blending: false, z
+            };
+        });
     }
     initLayers();
 
-    window.addEventListener('resize', () => { resize(); initLayers(); init(); });
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const w = window.innerWidth, h = window.innerHeight;
+            if (w === W && Math.abs(h - H) < 120) return;
+            resize(); initLayers(); init();
+        }, 200);
+    });
 
     function startBlend(key, fn) {
         const s = layers[key];
         if (s.blending) return;
-        s.prev.clearRect(0,0,W,H); s.prev.drawImage(s.cur.canvas,0,0);
-        fn(s.cur); s.alpha=0; s.blending=true;
+        const newBase = s.target;
+        const newBaseCtx = s.targetCtx;
+        const newTarget = s.base;
+        const newTargetCtx = s.baseCtx;
+        newBase.style.zIndex = String(s.z);
+        newTarget.style.zIndex = String(s.z + 1);
+        newBase.style.opacity = '1';
+        newTarget.style.opacity = '0';
+        s.base = newBase; s.baseCtx = newBaseCtx;
+        s.target = newTarget; s.targetCtx = newTargetCtx;
+        s.alpha = 0;
+        s.blending = true;
+        newTargetCtx.clearRect(0, 0, W, H);
+        fn(newTargetCtx);
     }
 
-    function composite() {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0,0,W,H);
-        for (const key of ['text','blocks','circles','scribbles']) {
+    // Les couches sont empilees en canvas DOM : le fondu se fait par opacite,
+    // sans recomposer une image plein ecran a chaque frame.
+    function advanceBlends() {
+        for (const key of LAYER_ORDER) {
             const s = layers[key];
-            if (!s.cur.canvas.width || !s.cur.canvas.height) continue;
-            if (s.blending) {
-                ctx.globalAlpha = 1-s.alpha; ctx.drawImage(s.prev.canvas,0,0);
-                ctx.globalAlpha = s.alpha;   ctx.drawImage(s.cur.canvas,0,0);
-                s.alpha = Math.min(1, s.alpha+0.012);
-                if (s.alpha>=1) s.blending=false;
-            } else {
-                ctx.globalAlpha=1; ctx.drawImage(s.cur.canvas,0,0);
+            if (!s.blending) continue;
+            s.alpha = Math.min(1, s.alpha + 0.012);
+            s.base.style.opacity = String(1 - s.alpha);
+            s.target.style.opacity = String(s.alpha);
+            if (s.alpha >= 1) {
+                s.blending = false;
+                s.base.style.opacity = '0';
+                s.target.style.opacity = '1';
             }
         }
-        ctx.globalAlpha=1;
     }
 
     function init() {
-        renderText(layers.text.cur);
-        renderBlocks(layers.blocks.cur);
-        renderCircles(layers.circles.cur);
-        renderScribbles(layers.scribbles.cur);
-    }
-    init();
-
-    let frame=0;
-    let paused = false;
-    function loop() {
-        if (!paused) {
-            frame++;
-            if (frame%20===0) startBlend('text', renderText);
-            if (frame%40===0) startBlend('blocks', renderBlocks);
-            if (frame%5===0)  { circlePhase+=0.015; startBlend('circles', renderCircles); }
-            if (frame%55===0) startBlend('scribbles', renderScribbles);
-            composite();
+        for (const key of LAYER_ORDER) {
+            const s = layers[key];
+            s.blending = false;
+            s.alpha = 0;
+            s.base.style.opacity = '0';
+            s.target.style.opacity = '1';
         }
+        renderText(layers.text.targetCtx);
+        renderBlocks(layers.blocks.targetCtx);
+        renderCircles(layers.circles.targetCtx);
+        renderScribbles(layers.scribbles.targetCtx);
+    }
+
+    const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const IS_MOBILE = window.matchMedia('(max-width: 768px)').matches;
+    const MIN_FRAME_MS = IS_MOBILE ? 1000 / 24 : 0;   // cap background to 24 fps on mobile
+    const CIRCLE_EVERY = IS_MOBILE ? 10 : 5;
+    let frame = 0;
+    let userPaused = false;
+    let pageVisible = !document.hidden;
+    let lastDraw = 0;
+    let started = false;
+    let scrolling = false;
+    let scrollTimer = null;
+
+    document.addEventListener('visibilitychange', () => {
+        pageVisible = !document.hidden;
+        lastDraw = 0;
+    });
+
+    // Freeze the background while the user scrolls so the browser can paint cards/images smoothly.
+    window.addEventListener('scroll', () => {
+        scrolling = true;
+        lastDraw = 0;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => { scrolling = false; lastDraw = 0; }, 150);
+    }, { passive: true });
+
+    function draw() {
+        frame++;
+        if (frame%20===0) startBlend('text', renderText);
+        if (frame%40===0) startBlend('blocks', renderBlocks);
+        if (frame%CIRCLE_EVERY===0) { circlePhase+=0.015; startBlend('circles', renderCircles); }
+        if (frame%55===0) startBlend('scribbles', renderScribbles);
+        advanceBlends();
+    }
+
+    function loop(ts) {
+        requestAnimationFrame(loop);
+        if (userPaused || !pageVisible || scrolling) { lastDraw = 0; return; }
+        if (MIN_FRAME_MS && ts - lastDraw < MIN_FRAME_MS) return;
+        lastDraw = ts;
+        draw();
+    }
+
+    function startBackground() {
+        if (started) return;
+        started = true;
+        init();
+        if (REDUCED_MOTION) return; // one static frame, no loop
         requestAnimationFrame(loop);
     }
-    loop();
+
+    // Defer the expensive first render until the intro loader is gone.
+    (window.__loaderDone || Promise.resolve()).then(function () {
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(startBackground, { timeout: 1500 });
+        } else {
+            setTimeout(startBackground, 60);
+        }
+    });
 
     window.__setBgWords = (w) => { WORDS = w; };
-    window.__pauseBg = (p) => { paused = p; };
+    window.__pauseBg = (p) => { userPaused = p; };
 })();
 
 let artworks = [];
 let filteredArtworks = [];
 let currentIndex = -1;
-const cacheBuster = Date.now();
+let apertureArt = null;
+let activeList = null;
+let latestPublished = null;
+let publishedEntries = [];
+let aperturePieces = [];
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -862,14 +1184,107 @@ const prevBtn        = document.getElementById('prevBtn');
 const nextBtn        = document.getElementById('nextBtn');
 let currentSource = '';
 
-fetch(`artworks.json?v=${cacheBuster}`)
-    .then(r => r.json())
-    .then(data => {
+const apertureCard    = document.getElementById('apertureCard');
+const apertureThumb   = document.getElementById('apertureThumb');
+const apertureTag     = document.getElementById('apertureTag');
+const apertureMeta    = document.getElementById('apertureMeta');
+const apertureDetail  = document.getElementById('apertureDetail');
+const apertureOpen    = document.getElementById('apertureOpen');
+const apertureBluesky = document.getElementById('apertureBluesky');
+const apertureArchive = document.getElementById('apertureArchive');
+const apertureGrid    = document.getElementById('apertureGrid');
+const canvasCount     = document.getElementById('canvasCount');
+const modalActions    = document.querySelector('.modal-actions');
+const mobileActions   = document.querySelector('.mobile-actions');
+const tabAperture     = document.getElementById('tabAperture');
+const tabCanvases     = document.getElementById('tabCanvases');
+const apertureSection = document.getElementById('apertureSection');
+const canvasesSection = document.getElementById('canvasesSection');
+let activeView = 'aperture';
+let apertureMetaText = 'Published on Bluesky';
+
+function viewSuffix() {
+    return activeView === 'canvases' ? '#canvases' : '';
+}
+
+function refreshViewMeta() {
+    apertureMeta.textContent = activeView === 'aperture' ? apertureMetaText : '';
+}
+
+function setView(view, updateUrl = true) {
+    activeView = view === 'canvases' ? 'canvases' : 'aperture';
+    const isCanvas = activeView === 'canvases';
+    apertureSection.hidden = isCanvas;
+    canvasesSection.hidden = !isCanvas;
+    tabAperture.classList.toggle('active', !isCanvas);
+    tabCanvases.classList.toggle('active', isCanvas);
+    tabAperture.setAttribute('aria-selected', String(!isCanvas));
+    tabCanvases.setAttribute('aria-selected', String(isCanvas));
+    refreshViewMeta();
+    if (updateUrl) history.replaceState(null, '', window.location.pathname + viewSuffix());
+}
+
+tabAperture.addEventListener('click', () => setView('aperture'));
+tabCanvases.addEventListener('click', () => setView('canvases'));
+setView(window.location.hash === '#canvases' ? 'canvases' : 'aperture', false);
+
+const artworksRequest = fetch('artworks.json', { cache: 'no-cache' }).then(r => r.json());
+const publishedRequest = fetch('aperture/published.json', { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : []))
+    .catch(() => []);
+
+function waitForFeaturedImage() {
+    const img = apertureThumb;
+    if (!img.getAttribute('src') || img.complete) return Promise.resolve();
+    return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            img.removeEventListener('load', finish);
+            img.removeEventListener('error', finish);
+            resolve();
+        };
+        img.addEventListener('load', finish);
+        img.addEventListener('error', finish);
+        setTimeout(finish, 2500);
+    });
+}
+
+function loadArchiveThumbs() {
+    apertureGrid.querySelectorAll('img[data-src]').forEach((img) => {
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+    });
+}
+
+function releaseLoader() {
+    const fontsCss = window.__fontCss || Promise.resolve();
+    fontsCss.then(() => {
+        const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        return Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, 800))]);
+    }).then(() => {
+        if (window.__hideLoader) window.__hideLoader();
+    });
+}
+
+Promise.all([artworksRequest, publishedRequest])
+    .then(([data, published]) => {
         artworks = data;
+        // Liste absente : on garde le titre par defaut.
+        publishedEntries = Array.isArray(published) ? published : [];
+        latestPublished = publishedEntries.length ? publishedEntries[0] : null;
+        if (latestPublished && latestPublished.tag) {
+            const aperture = artworks.find(a => a.id === 'aperture');
+            if (aperture) aperture.title = (latestPublished.name || 'Aperture') + ' #' + latestPublished.tag;
+        }
         artworks.forEach(a => {
-            a.url = `artworks/${a.id}.html`;
-            a.thumb = `screenshots/${a.id}.png`;
+            a.url = a.id === 'aperture' ? 'artworks/aperture.html?v=2' : `artworks/${a.id}.html`;
+            a.thumb = `thumbs/${a.id}.webp?v=3`;
         });
+        apertureArt = artworks.find(a => a.id === 'aperture') || null;
+        if (apertureArt) artworks = artworks.filter(a => a.id !== 'aperture');
+        renderAperture(apertureArt, publishedEntries);
         const words = new Set();
         artworks.forEach(a => {
             words.add(a.title);
@@ -877,10 +1292,92 @@ fetch(`artworks.json?v=${cacheBuster}`)
         });
         if (window.__setBgWords) window.__setBgWords(Array.from(words));
         filteredArtworks = artworks.slice();
-        document.getElementById('count').textContent = artworks.length;
+        document.getElementById('count').textContent = artworks.length + (apertureArt ? 1 : 0);
+        canvasCount.textContent = '(' + artworks.length + ')';
         renderGallery();
         checkDirectLink();
+        return waitForFeaturedImage();
+    })
+    .catch((error) => { console.error(error); })
+    .then(() => {
+        loadArchiveThumbs();
+        releaseLoader();
     });
+
+function renderAperture(art, entries) {
+    if (!art) return;
+    const list = Array.isArray(entries) ? entries : [];
+    aperturePieces = list.map((entry) => ({
+        id: 'aperture',
+        noSource: true,
+        seed: entry.seed || null,
+        title: (entry.name || 'Aperture') + ' #' + entry.tag,
+        url: 'artworks/aperture.html?v=2&seed=' + encodeURIComponent(entry.seed) + '&readonly=1',
+        thumb: entry.thumbnail || 'thumbs/aperture.webp',
+        tag: entry.tag || entry.seed || '3'
+    }));
+    const latest = list[0] || null;
+    const latestTitle = aperturePieces[0] ? aperturePieces[0].title : art.title;
+    apertureTag.textContent = latestTitle;
+    apertureThumb.alt = latestTitle;
+    apertureCard.setAttribute('aria-label', 'Open ' + latestTitle);
+    const details = [];
+    if (latest) {
+        if (latest.seed) {
+            details.push('seed ' + latest.seed);
+            apertureThumb.src = (latest.thumbnail || 'thumbs/aperture.webp') + '?v=' + encodeURIComponent((latest.tag || latest.seed || '3') + '-sq');
+        }
+        if (latest.post) {
+            apertureBluesky.href = latest.post;
+            apertureBluesky.hidden = false;
+        }
+        if (latest.timestamp) {
+            const date = new Date(latest.timestamp);
+            if (!Number.isNaN(date.getTime())) {
+                apertureMetaText = 'Published on Bluesky · ' + date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                refreshViewMeta();
+            }
+        }
+    }
+    apertureDetail.textContent = details.join(' · ');
+    if (!apertureThumb.getAttribute('src')) apertureThumb.src = 'thumbs/aperture.webp?v=3';
+    apertureCard.addEventListener('click', () => openApertureAt(0));
+    apertureCard.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openApertureAt(0); }
+    });
+    apertureOpen.addEventListener('click', (event) => { event.stopPropagation(); openApertureAt(0); });
+    apertureBluesky.addEventListener('click', (event) => event.stopPropagation());
+    if (apertureGrid) {
+        apertureGrid.innerHTML = '';
+        aperturePieces.slice(1).forEach((piece, offset) => {
+            const index = offset + 1;
+            const card = document.createElement('article');
+            card.className = 'aperture-card';
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', 'Open ' + piece.title);
+            const img = document.createElement('img');
+            img.dataset.src = piece.thumb + '?v=' + encodeURIComponent(piece.tag + '-sq');
+            img.alt = piece.title;
+            img.width = 480;
+            img.height = 480;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.fetchPriority = 'low';
+            const title = document.createElement('div');
+            title.className = 'aperture-card-title';
+            title.textContent = piece.title;
+            card.appendChild(img);
+            card.appendChild(title);
+            card.addEventListener('click', () => openApertureAt(index));
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openApertureAt(index); }
+            });
+            apertureGrid.appendChild(card);
+        });
+        if (apertureArchive) apertureArchive.hidden = aperturePieces.length <= 1;
+    }
+}
 
 function updateCounter() {
     const total = artworks.length;
@@ -888,23 +1385,71 @@ function updateCounter() {
     searchCounter.textContent = shown === total ? `${total}` : `${shown} / ${total}`;
 }
 
+/* ── Lazy loading des miniatures (IntersectionObserver) ── */
+const loadedThumbs = new Set();
+let galleryObserver = null;
+
+if ('IntersectionObserver' in window) {
+    galleryObserver = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            loadThumb(entry.target);
+        }
+    }, { rootMargin: '800px 0px', threshold: 0 });
+}
+
+function loadThumb(img) {
+    const thumb = img.dataset.src;
+    if (!thumb) return;
+    const fallback = img.dataset.fallback;
+    img.removeAttribute('data-src');
+
+    const onLoad = () => {
+        img.removeEventListener('error', onError);
+        img.classList.add('loaded');
+        loadedThumbs.add(thumb);
+        const ph = img.previousElementSibling;
+        if (ph) ph.style.display = 'none';
+    };
+    const onError = () => {
+        if (!img.dataset.fallbackTried && fallback) {
+            img.dataset.fallbackTried = '1';
+            img.src = fallback;
+            return;
+        }
+        img.removeEventListener('error', onError);
+        img.style.display = 'none';
+        const ph = img.previousElementSibling;
+        if (ph) {
+            ph.classList.add('no-preview');
+            ph.style.animation = 'none';
+            ph.style.background = '#f4f4f4';
+            ph.textContent = 'No preview';
+        }
+    };
+    img.addEventListener('load', onLoad, { once: true });
+    img.addEventListener('error', onError);
+    img.src = thumb;
+}
+
 function renderGallery() {
+    if (galleryObserver) galleryObserver.disconnect();
     gallery.innerHTML = '';
     updateCounter();
     if (filteredArtworks.length === 0) {
         gallery.innerHTML = '<div class="no-results">No canvas found</div>';
         return;
     }
+    const total = filteredArtworks.length;
     filteredArtworks.forEach((art, idx) => {
-        const total = filteredArtworks.length;
         const card = document.createElement('article');
         card.className = 'art-card';
+        const priority = idx < 2 ? ' fetchpriority="high"' : '';
         card.innerHTML = `
             <div class="art-thumb">
                 <div class="art-thumb-placeholder"></div>
-                <img src="${art.thumb}" alt="${art.title}" loading="lazy"
-                     onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';"
-                     onerror="this.style.display='none'; this.previousElementSibling.style.animation='none'; this.previousElementSibling.style.background='#f4f4f4'; this.previousElementSibling.textContent='No preview';">
+                <img alt="${art.title}" data-src="${art.thumb}" data-fallback="screenshots/${art.id}.png?v=3"${priority} decoding="async" width="800" height="600">
             </div>
             <div class="art-info">
                 <div class="art-title">${art.title}</div>
@@ -913,6 +1458,9 @@ function renderGallery() {
         `;
         card.addEventListener('click', () => openArt(idx));
         gallery.appendChild(card);
+        const img = card.querySelector('img[data-src]');
+        if (galleryObserver) galleryObserver.observe(img);
+        else loadThumb(img);
     });
 }
 
@@ -925,16 +1473,44 @@ searchInput.addEventListener('input', e => {
 });
 
 function openArt(idx) {
+    activeList = filteredArtworks;
     currentIndex = idx;
-    const art = filteredArtworks[idx];
+    openArtwork(filteredArtworks[idx]);
+}
+
+function openAperture() {
+    openApertureAt(0);
+}
+
+function openApertureAt(index) {
+    if (!aperturePieces.length) return;
+    activeList = aperturePieces;
+    currentIndex = Math.max(0, Math.min(index, aperturePieces.length - 1));
+    openArtwork(activeList[currentIndex]);
+}
+
+function openArtwork(art) {
     modalTitle.textContent = art.title;
     modalIframe.src = art.url;
     modalIframe.title = art.title;
     modal.classList.add('active');
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
     sourcePanel.classList.remove('active');
     sourceBtn.textContent = 'View Source';
-    loadSource(art.url);
-    history.replaceState(null, '', `?id=${art.id}`);
+    const hideSource = !!art.noSource;
+    if (modalActions) modalActions.style.display = hideSource ? 'none' : '';
+    if (mobileActions) mobileActions.style.display = hideSource ? 'none' : '';
+    if (hideSource) {
+        currentSource = '';
+        sourceCode.textContent = '';
+    } else {
+        loadSource(art.url);
+    }
+    const artParams = new URLSearchParams();
+    artParams.set('id', art.id);
+    if (art.seed) artParams.set('seed', art.seed);
+    history.replaceState(null, '', '?' + artParams.toString() + viewSuffix());
     document.title = `${art.title} · Intarynx's Gallery`;
     updateNavButtons();
     if (window.__pauseBg) window.__pauseBg(true);
@@ -942,22 +1518,30 @@ function openArt(idx) {
 
 function closeArt() {
     modal.classList.remove('active');
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
     modalIframe.src = '';
     sourcePanel.classList.remove('active');
     currentIndex = -1;
-    history.replaceState(null, '', window.location.pathname);
+    activeList = null;
+    history.replaceState(null, '', window.location.pathname + viewSuffix());
     document.title = "Intarynx's Gallery - Generative Canvas at the Edge of Algorithms & Aesthetics";
     if (window.__pauseBg) window.__pauseBg(false);
 }
 
 function navigate(dir) {
+    const list = activeList || filteredArtworks;
     const newIdx = currentIndex + dir;
-    if (newIdx >= 0 && newIdx < filteredArtworks.length) openArt(newIdx);
+    if (newIdx >= 0 && newIdx < list.length) {
+        currentIndex = newIdx;
+        openArtwork(list[newIdx]);
+    }
 }
 
 function updateNavButtons() {
+    const list = activeList || filteredArtworks;
     prevBtn.disabled = currentIndex <= 0;
-    nextBtn.disabled = currentIndex >= filteredArtworks.length - 1;
+    nextBtn.disabled = currentIndex >= list.length - 1;
 }
 
 function toggleSource() {
@@ -983,8 +1567,15 @@ function copySource() {
 
 function checkDirectLink() {
     const id = new URLSearchParams(window.location.search).get('id');
+    if (id === 'aperture' && apertureArt) {
+        setView('aperture', false);
+        const seed = new URLSearchParams(window.location.search).get('seed');
+        const found = seed ? aperturePieces.findIndex(piece => piece.seed === seed) : 0;
+        openApertureAt(found >= 0 ? found : 0);
+        return;
+    }
     const idx = artworks.findIndex(a => a.id === id);
-    if (idx !== -1) openArt(idx);
+    if (idx !== -1) { setView('canvases', false); openArt(idx); }
 }
 
 sourceBtn.addEventListener('click', toggleSource);
@@ -1003,7 +1594,7 @@ mobileSourceBtn.addEventListener('click', () => {
 mobileCopyBtn.addEventListener('click', () => {
     navigator.clipboard.writeText(currentSource).then(() => {
         const i = mobileCopyBtn.innerHTML;
-        mobileCopyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        mobileCopyBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
         setTimeout(() => { mobileCopyBtn.innerHTML = i; }, 2000);
     });
 });

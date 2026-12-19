@@ -17,6 +17,10 @@ if errorlevel 1 (
     echo [INFO] venv OK.
 )
 
+:: 1b. S'assure que Pillow est present (miniatures WebP)
+"%VPY%" -c "import PIL" >nul 2>&1
+if errorlevel 1 "%VPY%" -m pip install pillow
+
 :: 2. Lance le script
 echo [INFO] Lancement du pipeline...
 "%VPY%" "%~dp0screenshot_pipeline.py"
