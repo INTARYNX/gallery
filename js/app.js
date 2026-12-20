@@ -116,7 +116,7 @@ Promise.all([artworksRequest, publishedRequest])
             if (aperture) aperture.title = (latestPublished.name || 'Aperture') + ' #' + latestPublished.tag;
         }
         artworks.forEach(a => {
-            a.url = a.id === 'aperture' ? 'artworks/aperture.html?v=4' : `artworks/${a.id}.html`;
+            a.url = a.id === 'aperture' ? 'artworks/aperture.html?v=5' : `artworks/${a.id}.html`;
             a.thumb = `thumbs/${a.id}.webp?v=3`;
         });
         apertureArt = artworks.find(a => a.id === 'aperture') || null;
@@ -149,7 +149,7 @@ function renderAperture(art, entries) {
         noSource: true,
         seed: entry.seed || null,
         title: (entry.name || 'Aperture') + ' #' + entry.tag,
-        url: 'artworks/aperture.html?v=4&seed=' + encodeURIComponent(entry.seed) + '&readonly=1',
+        url: 'artworks/aperture.html?v=5&seed=' + encodeURIComponent(entry.seed) + '&readonly=1',
         thumb: entry.thumbnail || 'thumbs/aperture.webp',
         tag: entry.tag || entry.seed || '3'
     }));
