@@ -1,5 +1,16 @@
 [
   {
+    "timestamp": "2026-12-20T08:02:03.102Z",
+    "name": "Aperture",
+    "tag": "aperture20261220",
+    "seed": "2cde63",
+    "generator": "aevum",
+    "hero": "pyramid",
+    "uri": "at://did:plc:qlhengmdwxtnwukp3h2c3xdx/app.bsky.feed.post/3n53knynlgj2x",
+    "post": "https://bsky.app/profile/did:plc:qlhengmdwxtnwukp3h2c3xdx/post/3n53knynlgj2x",
+    "thumbnail": "thumbs/aperture-20261220.webp"
+  },
+  {
     "timestamp": "2026-12-19T06:30:38.304Z",
     "name": "Aperture",
     "tag": "aperture20261219",

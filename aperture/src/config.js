@@ -21,7 +21,10 @@ export const GENERATORS = ['rorschach', 'flame', 'lights', 'aevum', 'columns'];
 // Quand elle est active, elle remplace les scanlines et le bruit de postfx.
 export const CRT = {
   enabled: true,
-  maxSize: 900,        // résolution de travail : au-delà, le coût par image explose
+  maxSize: 900,        // plafond de la résolution de travail adaptative (utilisé seulement si workSize est absent)
+  workSize: 1080,      // résolution de travail fixe, celle de la vidéo publiée : même nombre de cellules quel que soit l'écran
+  pitch: 6,            // côté d'une cellule triad, en pixels de travail (1080 / 6 = 180 cellules par côté)
+  fallbackSizes: [900, 720, 540], // résolutions de repli, une par une, si la page ne tient pas 25 images par seconde
   cellsAcross: 120,    // cellules triad par côté (cellules de 6 px sur un canevas de 720)
   maskChanges: 3,      // changements de masque par boucle (multiple de 3 : le masque revient au point de départ)
   brightnessCycles: 3, // oscillations de luminosité par boucle

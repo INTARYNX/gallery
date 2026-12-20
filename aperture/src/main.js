@@ -43,26 +43,44 @@ const prerollFrames = Math.max(0, Number(params.get('preroll')) || 30);
 // Canevas carré : il prend la plus petite dimension de la fenêtre.
 const displaySize = Math.min(window.innerWidth, window.innerHeight);
 
-// Avec la couche CRT, l'art est rendu dans un canevas de travail plus petit,
-// puis agrandi en CSS : le masque travaille pixel par pixel, donc à plein
-// écran le coût par image deviendrait trop lourd.
-const geometry = CRT.enabled ? resolveTriadGeometry(displaySize, CRT) : null;
-const size = geometry ? geometry.size : displaySize;
-canvas.width = size;
-canvas.height = size;
+// Avec la couche CRT, l'art est rendu dans un canevas de travail, puis ajusté
+// à l'écran en CSS. Cette résolution est celle de la vidéo publiée (1080 px,
+// 180 cellules par côté) : la page montre alors le même masque que la vidéo,
+// quelle que soit la taille de la fenêtre. Le masque travaille pixel par
+// pixel : si l'appareil ne tient pas la cadence, la page redescend d'un cran
+// (CRT.fallbackSizes) au lieu de saccader.
+//   ?work=720  résolution de travail forcée, sans repli automatique
+// En mode manuel (outils de capture), la taille suit la fenêtre, comme avant.
+const workOverride = Number(params.get('work')) || undefined;
+const fixedWork = MANUAL ? undefined : (workOverride || CRT.workSize);
+const adaptive = !MANUAL && !workOverride && !!CRT.workSize && CRT.enabled;
+const fallbackSizes = (CRT.fallbackSizes || []).slice();
 
-const scene = createScene(size, size, loopSeconds);
-
+let geometry = null;
+let size = displaySize;
+let scene = null;
 // Source : l'art est dessiné ici, la couche CRT le lit puis le rend instable.
 let sourceCtx = null;
-if (geometry) {
-  const source = document.createElement('canvas');
-  source.width = size;
-  source.height = size;
-  // willReadFrequently : le canevas reste en mémoire vive, la lecture par
-  // image de la couche CRT ne force pas de copie depuis la carte graphique.
-  sourceCtx = source.getContext('2d', { willReadFrequently: true });
+
+// Installe le canevas, la scène et la source pour une résolution de travail.
+function configure(workSize) {
+  geometry = CRT.enabled ? resolveTriadGeometry(displaySize, CRT, workSize) : null;
+  size = geometry ? geometry.size : displaySize;
+  canvas.width = size;
+  canvas.height = size;
+  scene = createScene(size, size, loopSeconds);
+  sourceCtx = null;
+  if (geometry) {
+    const source = document.createElement('canvas');
+    source.width = size;
+    source.height = size;
+    // willReadFrequently : le canevas reste en mémoire vive, la lecture par
+    // image de la couche CRT ne force pas de copie depuis la carte graphique.
+    sourceCtx = source.getContext('2d', { willReadFrequently: true });
+  }
 }
+
+configure(fixedWork);
 
 let seed = null;
 let crtLayer = null;
@@ -173,8 +191,47 @@ function advance(loopT) {
   renderFrame(loopT);
 }
 
-function animate() {
+// Surveillance de la cadence : après un temps de chauffe, la médiane de
+// l'intervalle entre deux images dit si l'appareil suit. Trop lent : on
+// descend d'un cran et on recompose avec la même graine.
+const SLOW_MS = 40;      // médiane au-delà : moins de 25 images par seconde
+const WARMUP_FRAMES = 6; // images ignorées après chaque (re)construction
+const SAMPLE_FRAMES = 20;
+const SAMPLE_MIN_FRAMES = 6;  // décision anticipée si l'appareil est très lent...
+const SAMPLE_MAX_MS = 3000;   // ...après ce temps d'observation
+const HIDDEN_GAP_MS = 1000;   // au-delà : onglet masqué, pas une cadence
+let lastStamp = 0;
+let intervals = [];
+let sampleStart = 0;
+let warmup = WARMUP_FRAMES;
+
+function watchSpeed(now) {
+  const gap = now - lastStamp;
+  lastStamp = now;
+  if (!adaptive || fallbackSizes.length === 0) return;
+  // Onglet masqué (rAF suspendu) : ce n'est pas la cadence.
+  if (!(gap > 0) || gap > HIDDEN_GAP_MS) return;
+  if (warmup > 0) {
+    warmup--;
+    return;
+  }
+  if (intervals.length === 0) sampleStart = now;
+  intervals.push(gap);
+  const enough = intervals.length >= SAMPLE_FRAMES
+    || (intervals.length >= SAMPLE_MIN_FRAMES && now - sampleStart >= SAMPLE_MAX_MS);
+  if (!enough) return;
+  intervals.sort((a, b) => a - b);
+  const median = intervals[intervals.length >> 1];
+  intervals = [];
+  if (median <= SLOW_MS) return;
+  configure(fallbackSizes.shift());
+  regenerate(seed);
+  warmup = WARMUP_FRAMES;
+}
+
+function animate(now) {
   advance(wallTime());
+  watchSpeed(now);
   requestAnimationFrame(animate);
 }
 
@@ -185,7 +242,7 @@ function step() {
 }
 
 if (!MANUAL) {
-  animate();
+  animate(performance.now());
 }
 
 function handleTap(event) {
@@ -200,11 +257,13 @@ if (!READONLY) {
 
 // Accès pratique depuis la console ou un script de capture.
 window.aperture = {
-  scene,
+  get scene() { return scene; },
   regenerate,
+  // Résolution de travail actuelle (peut baisser si l'appareil est lent).
+  get workSize() { return size; },
   // Dessine une image et rend la main : c'est ce qu'appelle l'outil de capture.
   step,
-  debug: { sourceCtx, getCrt: () => crtLayer, loopSeconds, getLoopCount: () => loopCount }
+  debug: { get sourceCtx() { return sourceCtx; }, getCrt: () => crtLayer, loopSeconds, getLoopCount: () => loopCount }
 };
 
 // En mode manuel piloté : l'animation avance au rythme demandé, sans

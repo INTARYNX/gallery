@@ -5,11 +5,6 @@ import { ROLE_MOTIFS } from '../config.js';
 
 const TAU = Math.PI * 2;
 
-// Cadence de référence du décalage vertical : elle date le décroissement de
-// la vitesse de défilement, comme dans le code image par image.
-const GLITCH_FPS = 60;
-const GLITCH_DECAY = 0.92;
-
 // Une cellule = un rectangle de la composition et son état d'animation.
 // Elle ne sait pas dessiner elle-même : elle demande un motif au registre
 // et se contente de le placer, de l'animer et de l'estomper près du Rorschach.
@@ -62,27 +57,17 @@ export class Cell {
     this.pulseSpeed1 = (TAU * rng.int(1, 3)) / loopSeconds;
     this.pulseSpeed2 = (TAU * rng.int(1, 3)) / loopSeconds;
 
-    this.vSyncGlitch = false;
-    this.vSyncOffset = 0;
-
     this.morphPhase = 0;
 
     this.hasBackground = !rng.chance(0.3);
     this.bgType = rng.int(0, 2);
     this.colorScheme = 'primary';
 
-    // Décalages de synchronisation verticale : planifiés à l'avance, donc
-    // rejoués au même instant à chaque boucle. Aucun ne déborde sur la
-    // boucle suivante, la fin de boucle reste donc propre.
-    this.glitches = [];
-    const glitchCount = rng.int(0, 2);
-    for (let i = 0; i < glitchCount; i++) {
-      this.glitches.push({
-        start: rng.range(0.2, Math.max(0.4, loopSeconds - 1.4)),
-        speed: rng.range(3, 11),
-        offset: rng.next() * this.h
-      });
-    }
+    // Les cellules avaient des décalages verticaux : le motif se téléportait,
+    // puis revenait d'un coup. Ils sont supprimés, mais leurs tirages restent,
+    // pour qu'une graine donne toujours la même composition.
+    const unused = rng.int(0, 2);
+    for (let i = 0; i < unused * 3; i++) rng.next();
 
     this.applyRole(rng);
   }
@@ -141,21 +126,6 @@ export class Cell {
         + pulse1 * this.zoomIntensity * 0.4
         + pulse2 * this.zoomIntensity * 0.6;
     }
-
-    // Décalage vertical : on rejoue le décroissement de la vitesse de
-    // défilement, calculé à partir de l'instant de début du décalage.
-    this.vSyncGlitch = false;
-    this.vSyncOffset = 0;
-    for (const glitch of this.glitches) {
-      const age = loopT - glitch.start;
-      if (age < 0) continue;
-      const frames = age * GLITCH_FPS;
-      const speed = glitch.speed * Math.pow(GLITCH_DECAY, frames);
-      if (speed < 0.3) continue;
-      this.vSyncGlitch = true;
-      this.vSyncOffset = glitch.offset
-        + glitch.speed * GLITCH_DECAY * (1 - Math.pow(GLITCH_DECAY, frames)) / (1 - GLITCH_DECAY);
-    }
   }
 
   // env = { palette, zones, fx }
@@ -187,14 +157,7 @@ export class Cell {
     ctx.strokeStyle = withAlpha(baseColor, adjustedAlpha);
     ctx.lineWidth = 1;
 
-    if (this.vSyncGlitch) {
-      ctx.save();
-      ctx.translate(0, this.vSyncOffset % this.h - this.h / 2);
-      this.motif.draw(ctx, this, env);
-      ctx.restore();
-    } else {
-      this.motif.draw(ctx, this, env);
-    }
+    this.motif.draw(ctx, this, env);
 
     ctx.restore();
   }

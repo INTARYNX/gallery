@@ -47,7 +47,9 @@ export function createRng(seed) {
 // qui rend la boucle reproductible, image par image.
 export function createFrameRng(seed, loopT, loopSeconds, slotsPerSecond = 60) {
   const total = Math.max(1, Math.round(loopSeconds * slotsPerSecond));
-  let slot = Math.floor(loopT * slotsPerSecond);
+  // La marge absorbe les arrondis : 4.2 et 14.2 % 10 (4.19999...) sont le meme
+  // instant et doivent donner le meme tirage.
+  let slot = Math.floor(loopT * slotsPerSecond + 1e-6);
   slot = ((slot % total) + total) % total;
   return createRng(seed + '#f' + slot);
 }

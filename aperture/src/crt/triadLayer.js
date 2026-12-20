@@ -19,7 +19,15 @@ function makeCanvas(size) {
 // que le masque tombe juste, et elle est plafonnée car le coût par image
 // croît avec le nombre de pixels.
 // Renvoie null si la fenêtre est trop petite pour être découpée.
-export function resolveTriadGeometry(displaySize, config) {
+export function resolveTriadGeometry(displaySize, config, workSize = config.workSize) {
+  // Résolution fixe : celle de la vidéo publiée. Le canevas garde toujours le
+  // même nombre de cellules (180) ; la page l'ajuste à l'écran en CSS. Sans
+  // workSize, ancien comportement : taille de la fenêtre, plafonnée.
+  if (workSize) {
+    const pitch = config.pitch || 6;
+    const size = Math.floor(workSize / pitch) * pitch;
+    return size < pitch * 4 ? null : { size, cellSize: pitch };
+  }
   const capped = Math.min(config.maxSize, displaySize);
   // La cellule est calculée sur la taille de travail, pas sur la taille affichée :
   // la finesse du masque reste la même quel que soit l'écran.
