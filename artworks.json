@@ -1,866 +1,1082 @@
 [
   {
     "id": "aperture",
-    "title": "Aperture"
+    "title": "Aperture",
+    "description": "A new piece every day: signal, glitch and geometry on a simulated cathode-ray screen."
   },
   {
     "id": "zufall_invaders",
-    "title": "Zufall Invaders"
+    "title": "Zufall Invaders",
+    "description": "Four stained-glass lancets whose coloured panes hide pixel invaders."
   },
   {
     "id": "you_cannot_outrun_this_v2",
-    "title": "You Cannot Outrun This V2"
+    "title": "You Cannot Outrun This V2",
+    "description": "An endless race track towards a grey skyline, with a countdown you never win."
   },
   {
     "id": "viridis",
-    "title": "Viridis"
+    "title": "Viridis",
+    "description": "Black branches against a toxic green sky, mirrored in still water."
   },
   {
     "id": "vae_noctis",
-    "title": "Vae Noctis"
+    "title": "Vae Noctis",
+    "description": "Bare trees in the rain at dusk, over a misty red lake."
   },
   {
     "id": "tessera",
-    "title": "Tessera"
+    "title": "Tessera",
+    "description": "A living Roman mosaic: a small bird under an arch, tile by tile."
   },
   {
     "id": "squal_line_v2",
-    "title": "Squal Line V2"
+    "title": "Squal Line V2",
+    "description": "A rainbow hot-air balloon drifts over patchwork fields as the weather turns."
   },
   {
     "id": "scarlex",
-    "title": "Scarlex"
+    "title": "Scarlex",
+    "description": "A scarlet mandala of thin orbits crossing on black."
   },
   {
     "id": "revenant",
-    "title": "Revenant"
+    "title": "Revenant",
+    "description": "Ink-blue particles flow along invisible currents on white paper."
   },
   {
     "id": "pasta_lava",
-    "title": "Pasta Lava"
+    "title": "Pasta Lava",
+    "description": "The Flying Spaghetti Monster glowing in a sea of lava."
   },
   {
     "id": "pasta_bauhaus",
-    "title": "Pasta Bauhaus"
+    "title": "Pasta Bauhaus",
+    "description": "The Flying Spaghetti Monster in Bauhaus shapes: circle, square, triangle and noodles."
   },
   {
     "id": "pastafarius_volans",
-    "title": "Pastafarius Volans"
+    "title": "Pastafarius Volans",
+    "description": "A flying noodle creature studied frame by frame, like a Muybridge plate."
   },
   {
     "id": "pastafarian_smoke",
-    "title": "Pastafarian Smoke"
+    "title": "Pastafarian Smoke",
+    "description": "Steam rises from a pot of noodles in a dark tiled kitchen."
   },
   {
     "id": "opus_cubus",
-    "title": "Opus Cubus"
+    "title": "Opus Cubus",
+    "description": "A turning cube rendered as a Roman mosaic of terracotta tiles."
   },
   {
     "id": "noodliness",
-    "title": "Noodliness"
+    "title": "Noodliness",
+    "description": "The Flying Spaghetti Monster as a round stained-glass window."
   },
   {
     "id": "nocturnal_ignis",
-    "title": "Nocturnal Ignis"
+    "title": "Nocturnal Ignis",
+    "description": "Fireflies and shooting stars over an isometric green hill, with embers below."
   },
   {
     "id": "long_walk_to_the_moon_v2",
-    "title": "Long Walk To The Moon V2"
+    "title": "Long Walk To The Moon V2",
+    "description": "A hooded walker with a lantern follows a path through an orchard to a giant moon."
   },
   {
     "id": "loamer",
-    "title": "Loamer"
+    "title": "Loamer",
+    "description": "A bone-coloured crescent moon with small skulls in orbit."
   },
   {
     "id": "inkwhorl",
-    "title": "Inkwhorl"
+    "title": "Inkwhorl",
+    "description": "Concentric ink strokes bloom into a black and white whorl."
   },
   {
     "id": "grearhaus",
-    "title": "Grearhaus"
+    "title": "Grearhaus",
+    "description": "Bauhaus-coloured gears that mesh and turn together."
   },
   {
     "id": "equus_mechancus",
-    "title": "Equus Mechancus"
+    "title": "Equus Mechancus",
+    "description": "A clockwork horse gallops through sixteen numbered frames, after Muybridge."
   },
   {
     "id": "epidaurus",
-    "title": "Epidaurus"
+    "title": "Epidaurus",
+    "description": "The ancient theatre of Epidaurus in black and white, on a checkerboard floor."
   },
   {
     "id": "daredevils_ascent_v3",
-    "title": "The Daredevil's Ascent V3"
+    "title": "The Daredevil's Ascent V3",
+    "description": "A human cannonball is about to fly over a French fairground, Eiffel Tower behind."
   },
   {
     "id": "crimson_bloom",
-    "title": "Crimson Bloom"
+    "title": "Crimson Bloom",
+    "description": "A dim red spiral unfurls slowly out of the dark."
   },
   {
     "id": "bleak_midwinter_v2",
-    "title": "Bleak Midwinter V2"
+    "title": "Bleak Midwinter V2",
+    "description": "Snowfields seen through ski goggles, with speed, altitude and heart rate."
   },
   {
     "id": "still_open",
-    "title": "Still Open"
+    "title": "Still Open",
+    "description": "Letters emerge from the red, green and blue stripes of a CRT screen."
   },
   {
     "id": "dandelion",
-    "title": "Dandelion"
+    "title": "Dandelion",
+    "description": "A dandelion head glows behind the phosphor stripes of a Trinitron tube."
   },
   {
     "id": "unknown_origin",
-    "title": "Unknown Origin"
+    "title": "Unknown Origin",
+    "description": "Green circuits and unreadable numbers from a machine of unknown origin."
   },
   {
     "id": "unda",
-    "title": "Unda"
+    "title": "Unda",
+    "description": "A glass sphere bends the static around it."
   },
   {
     "id": "triad",
-    "title": "Triad"
+    "title": "Triad",
+    "description": "The red, green and blue triads of a television tube, seen up close."
   },
   {
     "id": "sun_burst",
-    "title": "Sun Burst"
+    "title": "Sun Burst",
+    "description": "A burning sun ringed with circuit-like orbits."
   },
   {
     "id": "serene_shell",
-    "title": "Serene Shell"
+    "title": "Serene Shell",
+    "description": "A pale shell unrolls on emerald water, among white pebbles."
   },
   {
     "id": "serendipity",
-    "title": "Serendipity"
+    "title": "Serendipity",
+    "description": "Iridescent fluids meet around a small cluster of light."
   },
   {
     "id": "pythia",
-    "title": "Pythia"
+    "title": "Pythia",
+    "description": "Concentric neon glyphs in an alien script turn around a red core."
   },
   {
     "id": "iridescent_liquid_kaleidoscope",
-    "title": "Iridescent Liquid Kaleidoscope"
+    "title": "Iridescent Liquid Kaleidoscope",
+    "description": "A soft iridescent kaleidoscope that never stops melting."
   },
   {
     "id": "from_cupertino_to_west_chester",
-    "title": "From Cupertino To West Chester"
+    "title": "From Cupertino To West Chester",
+    "description": "Woven black, green and yellow patterns ripple like pixelated fabric."
   },
   {
     "id": "doorway",
-    "title": "Doorway"
+    "title": "Doorway",
+    "description": "A dark figure with glowing eyes stands in a red doorway."
   },
   {
     "id": "aurora_shell",
-    "title": "Aurora Shell"
+    "title": "Aurora Shell",
+    "description": "A pink translucent shell floats among iridescent drops."
   },
   {
     "id": "aevum",
-    "title": "Aevum"
+    "title": "Aevum",
+    "description": "Violet beams and rings spin around a blazing core."
   },
   {
     "id": "the_angry_cloud",
-    "title": "The Angry Cloud"
+    "title": "The Angry Cloud",
+    "description": "A small angry cloud snows over layered blue hills."
   },
   {
     "id": "sundered",
-    "title": "Sundered"
+    "title": "Sundered",
+    "description": "A bright crack splits a tangle of glowing red threads."
   },
   {
     "id": "static_cloud",
-    "title": "Static Cloud"
+    "title": "Static Cloud",
+    "description": "A rainbow-coloured cloud rains static over candy-coloured hills."
   },
   {
     "id": "leaves",
-    "title": "Leaves"
+    "title": "Leaves",
+    "description": "Green and brown leaves drift over parchment."
   },
   {
     "id": "a_void",
-    "title": "A Void"
+    "title": "A Void",
+    "description": "A white disc rests on a green field, under a forest of pink roots."
   },
   {
     "id": "atrium",
-    "title": "Atrium"
+    "title": "Atrium",
+    "description": "Wavy neon bands with the jitter of an analogue signal."
   },
   {
     "id": "stitched",
-    "title": "Stitched"
+    "title": "Stitched",
+    "description": "A blossoming cherry tree, stitched dot by dot in a pointillist experiment."
   },
   {
     "id": "whirlwind",
-    "title": "Whirlwind"
+    "title": "Whirlwind",
+    "description": "A compass at the centre of a field of swirling noise."
   },
   {
     "id": "unmaking",
-    "title": "Unmaking"
+    "title": "Unmaking",
+    "description": "A pixel-art cat, made to be unmade."
   },
   {
     "id": "ciliaform",
-    "title": "Ciliaform"
+    "title": "Ciliaform",
+    "description": "A feathery deep-sea creature opens its cilia in blue light."
   },
   {
     "id": "designed_to_fail",
-    "title": "Designed To Fail"
+    "title": "Designed To Fail",
+    "description": "The blueprint of a motor yacht that was meant to be great."
   },
   {
     "id": "strawmerry",
-    "title": "Strawmerry"
+    "title": "Strawmerry",
+    "description": "A crayon strawberry on graph paper, with little strawberries running loose."
   },
   {
     "id": "sunlight_reflection_on_my_teacup",
-    "title": "Sunlight Reflection On My Teacup"
+    "title": "Sunlight Reflection On My Teacup",
+    "description": "The sun reflects in a patterned teacup on a garden table, in 3D."
   },
   {
     "id": "vesper",
-    "title": "Vesper"
+    "title": "Vesper",
+    "description": "A mirrored crystal floats over a dark plain at dusk."
   },
   {
     "id": "rowing_into_the_sunset",
-    "title": "Rowing Into The Sunset"
+    "title": "Rowing Into The Sunset",
+    "description": "A lone rower crosses a violet lake in the rain, under a rainbow."
   },
   {
     "id": "cyan_cube",
-    "title": "Cyan Cube"
+    "title": "Cyan Cube",
+    "description": "A cyan wireframe cube spins inside a ring of light."
   },
   {
     "id": "replay",
-    "title": "Replay"
+    "title": "Replay",
+    "description": "A compact disc spins between level meters and an equaliser."
   },
   {
     "id": "m4g1c_c4rp3t",
-    "title": "M4G1C C4RP3T"
+    "title": "M4G1C C4RP3T",
+    "description": "A Persian carpet breaks into glitches over a desert night."
   },
   {
     "id": "mbv",
-    "title": "MBV"
+    "title": "MBV",
+    "description": "Saturated pink blur, drifting words and guitar haze: a shoegaze homage."
   },
   {
     "id": "color_pencil_cube",
-    "title": "Color Pencil Cube"
+    "title": "Color Pencil Cube",
+    "description": "A sketched cube turns over splashes of coloured pencil."
   },
   {
     "id": "ephemeral_ink",
-    "title": "Ephemeral Ink"
+    "title": "Ephemeral Ink",
+    "description": "Calligraphy appears and fades on old paper, under a plum branch."
   },
   {
     "id": "ink_drift",
-    "title": "Ink Drift"
+    "title": "Ink Drift",
+    "description": "Ink branches grow across washes of watercolour."
   },
   {
     "id": "mesh",
-    "title": "Mesh"
+    "title": "Mesh",
+    "description": "A mirrored orange shape breathes over a wall of drum-machine codes."
   },
   {
     "id": "pall_of_smoke",
-    "title": "Pall Of Smoke"
+    "title": "Pall Of Smoke",
+    "description": "A lit train passes behind a snowy graveyard at night."
   },
   {
     "id": "trinitron",
-    "title": "Trinitron"
+    "title": "Trinitron",
+    "description": "Moving lights seen through the glass of a Trinitron tube."
   },
   {
     "id": "celluloid_seance",
-    "title": "Celluloid Séance"
+    "title": "Celluloid Séance",
+    "description": "Film reels, projector beams and movie titles: a seance on celluloid."
   },
   {
     "id": "asap",
-    "title": "ASAP"
+    "title": "ASAP",
+    "description": "A single yellow flame burning in the dark."
   },
   {
     "id": "saturday_night_digital_fever",
-    "title": "Saturday Night Digital Fever"
+    "title": "Saturday Night Digital Fever",
+    "description": "A robot in a white suit dances on a glowing disco floor."
   },
   {
     "id": "ant_echo",
-    "title": "Ant Echo"
+    "title": "Ant Echo",
+    "description": "Pale threads join points of light, like the trails of ants."
   },
   {
     "id": "silken",
-    "title": "Silken"
+    "title": "Silken",
+    "description": "Fine turquoise threads weave a silken knot."
   },
   {
     "id": "bh_3",
-    "title": "BH 3"
+    "title": "BH 3",
+    "description": "Bauhaus squares spiral inwards along the golden ratio."
   },
   {
     "id": "hollow_transmission",
-    "title": "Hollow Transmission"
+    "title": "Hollow Transmission",
+    "description": "A bare tree under a violet sunset that breaks up like a lost signal."
   },
   {
     "id": "recurrence",
-    "title": "Recurrence"
+    "title": "Recurrence",
+    "description": "A Bauhaus corridor that repeats itself without end."
   },
   {
     "id": "inside_boing_ball",
-    "title": "Inside Boing Ball"
+    "title": "Inside Boing Ball",
+    "description": "The red and white Amiga ball, seen from the inside."
   },
   {
     "id": "shamseh",
-    "title": "Shamseh"
+    "title": "Shamseh",
+    "description": "A star medallion inspired by Persian illumination, framed like a carpet."
   },
   {
     "id": "chromaze",
-    "title": "Chromaze"
+    "title": "Chromaze",
+    "description": "Coloured waves ripple outwards in a hypnotic flower."
   },
   {
     "id": "warpscope",
-    "title": "Warpscope"
+    "title": "Warpscope",
+    "description": "Thin golden lines warped by an imaginary lens."
   },
   {
     "id": "scribbles",
-    "title": "Scribbles"
+    "title": "Scribbles",
+    "description": "Neon scribbles whirl around the centre of a sphere."
   },
   {
     "id": "dubnobasswithmyheadman",
-    "title": "dubnobasswithmyheadman never ends"
+    "title": "dubnobasswithmyheadman never ends",
+    "description": "A page of overprinted words, in homage to the Underworld album."
   },
   {
     "id": "proton_pac",
-    "title": "Proton Pac"
+    "title": "Proton Pac",
+    "description": "A ghost caught between two proton-pack beams, at the crossroads of two classics."
   },
   {
     "id": "athena_shore",
-    "title": "Athena Shore"
+    "title": "Athena Shore",
+    "description": "A Greek portico at sunset, reflected in calm water."
   },
   {
     "id": "moucharabieh",
-    "title": "Light through a moucharabieh"
+    "title": "Light through a moucharabieh",
+    "description": "Warm light filters through the carved screens of a moucharabieh."
   },
   {
     "id": "alhambra_automata",
-    "title": "Alhambra Automata"
+    "title": "Alhambra Automata",
+    "description": "Alhambra-like rosettes grown by cellular automata."
   },
   {
     "id": "we_all_fall_down",
-    "title": "We all fall down"
+    "title": "We all fall down",
+    "description": "An hourglass whose sand falls grain by grain."
   },
   {
     "id": "bloom_engine",
-    "title": "Bloom Engine"
+    "title": "Bloom Engine",
+    "description": "Automata shards fill the petals of a turning flower."
   },
   {
     "id": "beneath_the_stack",
-    "title": "Beneath the Stack"
+    "title": "Beneath the Stack",
+    "description": "Kind words and translucent flowers in pastel light."
   },
   {
     "id": "peacock_abyss",
-    "title": "Peacock Abyss"
+    "title": "Peacock Abyss",
+    "description": "Peacock-coloured beads spiral into a black abyss."
   },
   {
     "id": "daredevil2",
-    "title": "The Daredevil's Ascend 2.0"
+    "title": "The Daredevil's Ascend 2.0",
+    "description": "The view from inside the cannon: a green field, flags and one last breath."
   },
   {
     "id": "koma_tebe",
-    "title": "Based on KomaTebe"
+    "title": "Based on KomaTebe",
+    "description": "Two rainbow veils twist around each other, after a work by KomaTebe."
   },
   {
     "id": "breaking_glass2",
-    "title": "Breaking Glass II"
+    "title": "Breaking Glass II",
+    "description": "Dark shards of glass drift and catch the light."
   },
   {
     "id": "photon",
-    "title": "Photon Paint as I remember it"
+    "title": "Photon Paint as I remember it",
+    "description": "A psychedelic canvas remembered from an old paint program."
   },
   {
     "id": "seer",
-    "title": "Seer"
+    "title": "Seer",
+    "description": "A red eye behind a grid of shapes looks back at you."
   },
   {
     "id": "here",
-    "title": "Here"
+    "title": "Here",
+    "description": "A small glowing planet in blue and magenta, turning in 3D."
   },
   {
     "id": "drift_in_light",
-    "title": "Drift In Light"
+    "title": "Drift In Light",
+    "description": "Slender strokes of light drift across coloured rings."
   },
   {
     "id": "boing",
-    "title": "Boing ball pinball"
+    "title": "Boing ball pinball",
+    "description": "The Amiga ball in a psychedelic pinball machine."
   },
   {
     "id": "plumage",
-    "title": "Plumage"
+    "title": "Plumage",
+    "description": "Violet and green feathers spin around a pink and yellow flower."
   },
   {
     "id": "core_capital_2",
-    "title": "Core Capital 2.0"
+    "title": "Core Capital 2.0",
+    "description": "Dollar bills tumble inside a rainbow apple."
   },
   {
     "id": "hell_train",
-    "title": "The Impossible Escape"
+    "title": "The Impossible Escape",
+    "description": "A red train rushes out of a burning tunnel."
   },
   {
     "id": "slow_motion",
-    "title": "Slow Motion"
+    "title": "Slow Motion",
+    "description": "Green ribbons of light turn in slow motion."
   },
   {
     "id": "spiral_bloom",
-    "title": "Spiral Bloom"
+    "title": "Spiral Bloom",
+    "description": "Orange and grey rings spiral into bloom."
   },
   {
     "id": "triangular2",
-    "title": "Tri-Angular Harmony HD"
+    "title": "Tri-Angular Harmony HD",
+    "description": "Triangles, rays and demo-scene colours around the Intarynx logo, in high definition."
   },
   {
     "id": "bokeh_metropolis",
-    "title": "Bokeh Metropolis"
+    "title": "Bokeh Metropolis",
+    "description": "Out-of-focus towers full of lit windows, at night."
   },
   {
     "id": "laksa",
-    "title": "Sarawak Laksa Sensation"
+    "title": "Sarawak Laksa Sensation",
+    "description": "A bowl of Sarawak laksa from which noodles fly in every direction."
   },
   {
     "id": "moon_cats",
-    "title": "Cats enjoying moon gravity"
+    "title": "Cats enjoying moon gravity",
+    "description": "A rocket lands on the moon, where cats enjoy the low gravity."
   },
   {
     "id": "asteroid",
-    "title": "Asteroid"
+    "title": "Asteroid",
+    "description": "A date scrolls over a sleeping city, waiting for an asteroid."
   },
   {
     "id": "burn",
-    "title": "Burn"
+    "title": "Burn",
+    "description": "A dove made of letters, burning from the inside."
   },
   {
     "id": "shimmer",
-    "title": "Shimmer"
+    "title": "Shimmer",
+    "description": "A trembling ring of light shifts from green to magenta."
   },
   {
     "id": "trippy_train",
-    "title": "Trippy Train"
+    "title": "Trippy Train",
+    "description": "Rainbow rails stretch from four corners into a psychedelic tunnel."
   },
   {
     "id": "bloom",
-    "title": "Bloom"
+    "title": "Bloom",
+    "description": "A mosaic star turns around a glowing heart."
   },
   {
     "id": "overheating",
-    "title": "Overheating"
+    "title": "Overheating",
+    "description": "Grey gears spin faster until the sparks fly."
   },
   {
     "id": "neon_time",
-    "title": "Neon Time"
+    "title": "Neon Time",
+    "description": "A neon clock whose gears drive the hands."
   },
   {
     "id": "yarn_balls",
-    "title": "Yarn Balls"
+    "title": "Yarn Balls",
+    "description": "A ball of yarn rolls over a knitted background."
   },
   {
     "id": "core_capital",
-    "title": "Core Capital"
+    "title": "Core Capital",
+    "description": "Green banknotes tumble inside an apple."
   },
   {
     "id": "drifting_cicles",
-    "title": "Drifting Circles"
+    "title": "Drifting Circles",
+    "description": "Dotted circles drift and overlap in a slow orbit."
   },
   {
     "id": "shifting_planes",
-    "title": "Shifting Planes"
+    "title": "Shifting Planes",
+    "description": "Red and yellow planes of small squares slide over each other."
   },
   {
     "id": "layered_harmonics",
-    "title": "Layered Harmonics"
+    "title": "Layered Harmonics",
+    "description": "Coloured harmonics fold into luminous veils."
   },
   {
     "id": "midnight_sea",
-    "title": "Midnight Sea"
+    "title": "Midnight Sea",
+    "description": "A hand-drawn moon over a dark blue sea."
   },
   {
     "id": "watcher_malice",
-    "title": "The Watcher 3/3: Malice"
+    "title": "The Watcher 3/3: Malice",
+    "description": "The last of three watching eyes: red, slit and full of malice."
   },
   {
     "id": "watcher_instinct",
-    "title": "The Watcher 2/3: Instinct"
+    "title": "The Watcher 2/3: Instinct",
+    "description": "The second of three watching eyes: a tiger's, hidden in the leaves."
   },
   {
     "id": "watcher_benevolance",
-    "title": "The Watcher 1/3: Benevolence"
+    "title": "The Watcher 1/3: Benevolence",
+    "description": "The first of three watching eyes: green, calm and benevolent."
   },
   {
     "id": "wandering_lights",
-    "title": "Wandering Lights"
+    "title": "Wandering Lights",
+    "description": "Soft coloured lights wander in the dark."
   },
   {
     "id": "fire_horse",
-    "title": "Year of the Fire Horse"
+    "title": "Year of the Fire Horse",
+    "description": "A golden low-poly horse for the Chinese New Year of the Fire Horse."
   },
   {
     "id": "train",
-    "title": "Mountain Railway"
+    "title": "Mountain Railway",
+    "description": "A red mountain train leaves its tunnel in the rain."
   },
   {
     "id": "something_in_between",
-    "title": "Something between a microscope slide and a forgotten planet"
+    "title": "Something between a microscope slide and a forgotten planet",
+    "description": "Discs, filaments and spores, somewhere between biology and astronomy."
   },
   {
     "id": "bauhausfibonacci",
-    "title": "Bauhaus Fibonacci"
+    "title": "Bauhaus Fibonacci",
+    "description": "A golden spiral built from primary-coloured squares."
   },
   {
     "id": "organicsphere",
-    "title": "Organic Sphere"
+    "title": "Organic Sphere",
+    "description": "A dark organic sphere with a living skin, in 3D."
   },
   {
     "id": "dancefloor",
-    "title": "Dance Floor"
+    "title": "Dance Floor",
+    "description": "Rows of tiles rise and fall like a dance floor."
   },
   {
     "id": "bool",
-    "title": "Bool Computer"
+    "title": "Bool Computer",
+    "description": "A vintage computer teaches Boolean logic with Venn diagrams."
   },
   {
     "id": "timetomoveon",
-    "title": "Time To Move On"
+    "title": "Time To Move On",
+    "description": "A shapeless green form keeps changing and moves on."
   },
   {
     "id": "spiraling",
-    "title": "Spiraling"
+    "title": "Spiraling",
+    "description": "Points of light climb a turning funnel."
   },
   {
     "id": "butterfly",
-    "title": "Butterfly"
+    "title": "Butterfly",
+    "description": "A blue butterfly slowly beats its patterned wings."
   },
   {
     "id": "eye",
-    "title": "Eye"
+    "title": "Eye",
+    "description": "A green iris that breathes, with a pupil that reacts."
   },
   {
     "id": "landscape",
-    "title": "Landscape"
+    "title": "Landscape",
+    "description": "A wooded hill under a starry night, tree after tree."
   },
   {
     "id": "dance",
-    "title": "Dance"
+    "title": "Dance",
+    "description": "A figure cut from flat shapes dances in front of a spectrum."
   },
   {
     "id": "wireframe",
-    "title": "Wireframe"
+    "title": "Wireframe",
+    "description": "Tangled green wires over a trace of violet smoke."
   },
   {
     "id": "aurora",
-    "title": "Aurora"
+    "title": "Aurora",
+    "description": "Northern lights over layers of pale mountains."
   },
   {
     "id": "oddspiral",
-    "title": "Odd Spiral"
+    "title": "Odd Spiral",
+    "description": "White lines spiral out of order inside a green disc."
   },
   {
     "id": "underwater",
-    "title": "Underwater"
+    "title": "Underwater",
+    "description": "A pale creature swims in deep blue water, above the reeds."
   },
   {
     "id": "journey",
-    "title": "Journey"
+    "title": "Journey",
+    "description": "Layer after layer of misty hills, from green to blue."
   },
   {
     "id": "g202631",
-    "title": "Genuary 2026 #31"
+    "title": "Genuary 2026 #31",
+    "description": "A light bulb hangs at the end of a long road."
   },
   {
     "id": "g202630",
-    "title": "Genuary 2026 #30"
+    "title": "Genuary 2026 #30",
+    "description": "A green ring that ripples like a plucked string."
   },
   {
     "id": "g202629",
-    "title": "Genuary 2026 #29"
+    "title": "Genuary 2026 #29",
+    "description": "The chromosomes of a test subject, analysed and rearranged by the machine."
   },
   {
     "id": "g202628b",
-    "title": "Genuary 2026 #28b"
+    "title": "Genuary 2026 #28b",
+    "description": "Offset circles on violet, drawn in pure HTML and CSS."
   },
   {
     "id": "g202628",
-    "title": "Genuary 2026 #28"
+    "title": "Genuary 2026 #28",
+    "description": "A split-flap sign whose letters turn over to deliver a message."
   },
   {
     "id": "g202627",
-    "title": "Genuary 2026 #27"
+    "title": "Genuary 2026 #27",
+    "description": "A small tree grows alone in an empty night."
   },
   {
     "id": "g202626",
-    "title": "Genuary 2026 #26"
+    "title": "Genuary 2026 #26",
+    "description": "A tilted blue grid inside a circle, with a single filled square."
   },
   {
     "id": "g202625",
-    "title": "Genuary 2026 #25"
+    "title": "Genuary 2026 #25",
+    "description": "A green crystalline shape changes over concentric rings."
   },
   {
     "id": "g202624",
-    "title": "Genuary 2026 #24"
+    "title": "Genuary 2026 #24",
+    "description": "A sphere made of nothing but white dots."
   },
   {
     "id": "g202623",
-    "title": "Genuary 2026 #23"
+    "title": "Genuary 2026 #23",
+    "description": "Translucent primary-coloured rectangles overlap on white."
   },
   {
     "id": "g202622",
-    "title": "Genuary 2026 #22"
+    "title": "Genuary 2026 #22",
+    "description": "A spiral hidden in thousands of pen-plotter strokes."
   },
   {
     "id": "g202621",
-    "title": "Genuary 2026 #21"
+    "title": "Genuary 2026 #21",
+    "description": "A Bauhaus poster in red, yellow and blue, signed Intarynx."
   },
   {
     "id": "g202620",
-    "title": "Genuary 2026 #20"
+    "title": "Genuary 2026 #20",
+    "description": "A cat's face that appears in thousands of tiny grey marks."
   },
   {
     "id": "g202619",
-    "title": "Genuary 2026 #19"
+    "title": "Genuary 2026 #19",
+    "description": "Sparks fly over a dark grid seen in perspective."
   },
   {
     "id": "g202618",
-    "title": "Genuary 2026 #18"
+    "title": "Genuary 2026 #18",
+    "description": "A pale planet turns in front of falling currency rates."
   },
   {
     "id": "shards",
-    "title": "Shards"
+    "title": "Shards",
+    "description": "A ring of overlapping glass-like polygons."
   },
   {
     "id": "g202617",
-    "title": "Genuary 2026 #17"
+    "title": "Genuary 2026 #17",
+    "description": "A deep hexagonal tunnel lined with triangles, from blue to violet."
   },
   {
     "id": "g202616",
-    "title": "Genuary 2026 #16"
+    "title": "Genuary 2026 #16",
+    "description": "A calm grid of dots, from blue to green."
   },
   {
     "id": "g202615",
-    "title": "Genuary 2026 #15"
+    "title": "Genuary 2026 #15",
+    "description": "Grey spheres pushed around by an invisible force, in 3D."
   },
   {
     "id": "g202614",
-    "title": "Genuary 2026 #14"
+    "title": "Genuary 2026 #14",
+    "description": "Turquoise spikes run across the dark like a waveform."
   },
   {
     "id": "g202613",
-    "title": "Genuary 2026 #13"
+    "title": "Genuary 2026 #13",
+    "description": "The portrait of a red cat with golden eyes."
   },
   {
     "id": "g202612",
-    "title": "Genuary 2026 #12"
+    "title": "Genuary 2026 #12",
+    "description": "Chains of small squares turn like the arms of a starfish."
   },
   {
     "id": "g202611",
-    "title": "Genuary 2026 #11"
+    "title": "Genuary 2026 #11",
+    "description": "Code scrolls in a wave over old computer raster bars."
   },
   {
     "id": "g202610",
-    "title": "Genuary 2026 #10"
+    "title": "Genuary 2026 #10",
+    "description": "Orbits traced inside a transparent sphere."
   },
   {
     "id": "g20269",
-    "title": "Genuary 2026 #9"
+    "title": "Genuary 2026 #9",
+    "description": "A cellular automaton spreads in blue, violet and green."
   },
   {
     "id": "g20268",
-    "title": "Genuary 2026 #8"
+    "title": "Genuary 2026 #8",
+    "description": "An isometric city by night, with its windows and traffic."
   },
   {
     "id": "g20267",
-    "title": "Genuary 2026 #7"
+    "title": "Genuary 2026 #7",
+    "description": "A glowing cube of buttons over a dark carpet of squares."
   },
   {
     "id": "g20266",
-    "title": "Genuary 2026 #6"
+    "title": "Genuary 2026 #6",
+    "description": "A giant mushroom over a forest, by day or by night."
   },
   {
     "id": "g20265",
-    "title": "Genuary 2026 #5"
+    "title": "Genuary 2026 #5",
+    "description": "Long pencil lines cross the page and catch colour where they meet."
   },
   {
     "id": "g20264",
-    "title": "Genuary 2026 #4"
+    "title": "Genuary 2026 #4",
+    "description": "Six robot poses on an amber monitor: a study in motion capture."
   },
   {
     "id": "g20263",
-    "title": "Genuary 2026 #3"
+    "title": "Genuary 2026 #3",
+    "description": "Fibonacci phyllotaxis on a television test card."
   },
   {
     "id": "g20262",
-    "title": "Genuary 2026 #2"
+    "title": "Genuary 2026 #2",
+    "description": "A robot throws a stick to its robot dog, in the manner of an old film."
   },
   {
     "id": "g20261",
-    "title": "Genuary 2026 #1"
+    "title": "Genuary 2026 #1",
+    "description": "Eccentric circles nested on midnight blue."
   },
   {
     "id": "cosmic_gears",
-    "title": "Cosmic Gears"
+    "title": "Cosmic Gears",
+    "description": "Two gears turn at the heart of a violet galaxy."
   },
   {
     "id": "fern",
-    "title": "Fern"
+    "title": "Fern",
+    "description": "A red fractal fern caught in a storm of lines."
   },
   {
     "id": "phosphor",
-    "title": "Phosphor"
+    "title": "Phosphor",
+    "description": "A glowing kaleidoscope of phosphor rings, with controls to change it."
   },
   {
     "id": "corridor",
-    "title": "The Corridor"
+    "title": "The Corridor",
+    "description": "A dark corridor in 3D, and a door at the far end."
   },
   {
     "id": "squallline",
-    "title": "Squall Line"
+    "title": "Squall Line",
+    "description": "A striped hot-air balloon over a chequered plain, before the storm."
   },
   {
     "id": "solstice",
-    "title": "Winter Solstice"
+    "title": "Winter Solstice",
+    "description": "Snowflakes gather in a wreath over a winter night."
   },
   {
     "id": "prisma",
-    "title": "Prisma"
+    "title": "Prisma",
+    "description": "A small translucent prism turns in the dark."
   },
   {
     "id": "afterimage",
-    "title": "Afterimage"
+    "title": "Afterimage",
+    "description": "A ring of pale flowers that stays after you look away."
   },
   {
     "id": "adrift",
-    "title": "Adrift"
+    "title": "Adrift",
+    "description": "White strokes drift inside a dark porthole."
   },
   {
     "id": "cau",
-    "title": "Cognitive Automation Unit"
+    "title": "Cognitive Automation Unit",
+    "description": "A grim office machine that decides cases, coffee mug included."
   },
   {
     "id": "lightpatterns",
-    "title": "Light Patterns"
+    "title": "Light Patterns",
+    "description": "Petals of striped light around a turquoise hexagon."
   },
   {
     "id": "cube",
-    "title": "Cube"
+    "title": "Cube",
+    "description": "A soft green cube with violet edges turns on itself."
   },
   {
     "id": "c64",
-    "title": "C64"
+    "title": "C64",
+    "description": "A Commodore 64 screen loading in front of a rainbow."
   },
   {
     "id": "oscilloscope",
-    "title": "Oscilloscope"
+    "title": "Oscilloscope",
+    "description": "A green sine wave on an old oscilloscope."
   },
   {
     "id": "bekind",
-    "title": "Be Kind, Rewind"
+    "title": "Be Kind, Rewind",
+    "description": "An 80s sunset, a cassette and a neon grid: be kind, rewind."
   },
   {
     "id": "audiotape",
-    "title": "Cassette to soundscape"
+    "title": "Cassette to soundscape",
+    "description": "A mixtape unrolls into a sound wave."
   },
   {
     "id": "tvwall",
-    "title": "TV Wall"
+    "title": "TV Wall",
+    "description": "A wall of old televisions, each with its own programme."
   },
   {
     "id": "blackforest",
-    "title": "Black Forest"
+    "title": "Black Forest",
+    "description": "A slice of Black Forest cake turns among cherries, in 3D."
   },
   {
     "id": "grid3d",
-    "title": "Grid Runner 3D"
+    "title": "Grid Runner 3D",
+    "description": "A light-cycle game in 3D: avoid the trails and survive."
   },
   {
     "id": "cat",
-    "title": "The Cat And The Firefly"
+    "title": "The Cat And The Firefly",
+    "description": "A black cat follows a firefly with its green eyes."
   },
   {
     "id": "grid",
-    "title": "Grid Runner"
+    "title": "Grid Runner",
+    "description": "A first-person light-cycle battle you can play in the browser."
   },
   {
     "id": "snake_planet",
-    "title": "Snake Planet"
+    "title": "Snake Planet",
+    "description": "A striped planet with a snake travelling around it."
   },
   {
     "id": "mechanical_man",
-    "title": "The Incredible Mecanical Man"
+    "title": "The Incredible Mecanical Man",
+    "description": "A robot strongman lifts his weights on a vintage circus poster."
   },
   {
     "id": "fading_memories",
-    "title": "Fading Memories"
+    "title": "Fading Memories",
+    "description": "Coloured sand runs through an hourglass, along with a few memories."
   },
   {
     "id": "sparks",
-    "title": "Sparks"
+    "title": "Sparks",
+    "description": "Electric arcs jump between the cells of a honeycomb."
   },
   {
     "id": "death",
-    "title": "The Death Signal"
+    "title": "The Death Signal",
+    "description": "A television test card, just before the signal dies."
   },
   {
     "id": "recursive_corners",
-    "title": "Recursive Corners"
+    "title": "Recursive Corners",
+    "description": "A Sierpinski triangle that keeps dividing its corners."
   },
   {
     "id": "spiral_water",
-    "title": "Water Spiral"
+    "title": "Water Spiral",
+    "description": "A blue whirlpool of ripples."
   },
   {
     "id": "spiral_neon",
-    "title": "Neon Spiral"
+    "title": "Neon Spiral",
+    "description": "A neon spiral seen through a pixel grid."
   },
   {
     "id": "triangular",
-    "title": "Tri-Angular Harmony"
+    "title": "Tri-Angular Harmony",
+    "description": "Triangles, rays and demo-scene colours around the Intarynx logo."
   },
   {
     "id": "spiral",
-    "title": "Spiral"
+    "title": "Spiral",
+    "description": "Green and red threads coil into a deep spiral."
   },
   {
     "id": "glass",
-    "title": "Breaking Glass"
+    "title": "Breaking Glass",
+    "description": "Transparent shards pile up as the glass breaks."
   },
   {
     "id": "walk",
-    "title": "The Long Walk To The Moon"
+    "title": "The Long Walk To The Moon",
+    "description": "A hooded walker follows a straight path towards a pale moon."
   },
   {
     "id": "chaos",
-    "title": "Chaos and Predictability"
+    "title": "Chaos and Predictability",
+    "description": "A typewritten poem about chaos, graded F: off topic."
   },
   {
     "id": "squares",
-    "title": "Squares"
+    "title": "Squares",
+    "description": "Four squares of brushed colour, each with its own direction."
   },
   {
     "id": "art10",
-    "title": "Designed To Fail"
+    "title": "Designed To Fail",
+    "description": "The blueprint of a motor yacht, designed to fail."
   },
   {
     "id": "art9",
-    "title": "The Daredevil's Ascent"
+    "title": "The Daredevil's Ascent",
+    "description": "A human cannonball looks over a green field lined with flags."
   },
   {
     "id": "art8",
-    "title": "Muybridge Robodog Study"
+    "title": "Muybridge Robodog Study",
+    "description": "A robot dog's stride broken into numbered views, after Muybridge."
   },
   {
     "id": "art7",
-    "title": "Bleak Midwinder"
+    "title": "Bleak Midwinder",
+    "description": "A quiet ski slope, with speed, altitude and heading."
   },
   {
     "id": "art6",
-    "title": "Planet Conquest"
+    "title": "Planet Conquest",
+    "description": "A tiny strategy game in which robots invade a pixel planet."
   },
   {
     "id": "art5",
-    "title": "You cannot OutRun it"
+    "title": "You cannot OutRun it",
+    "description": "A road under a dark red sky, racing towards the horizon."
   },
   {
     "id": "art4",
-    "title": "Muybridge Robot Study"
+    "title": "Muybridge Robot Study",
+    "description": "A robot's walk broken into numbered views, after Muybridge."
   },
   {
     "id": "art3",
-    "title": "Bloody Earth"
+    "title": "Bloody Earth",
+    "description": "A wireframe Earth turns among the stars, in 3D."
   },
   {
     "id": "art2",
-    "title": "Nocturnal"
+    "title": "Nocturnal",
+    "description": "Fireflies over an isometric green hill at night."
   },
   {
     "id": "art1",
-    "title": "16bits Nostalgia"
+    "title": "16bits Nostalgia",
+    "description": "A sine scroller, a starfield and a wireframe shape: demo-scene memories."
   }
 ]

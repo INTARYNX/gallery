@@ -10,6 +10,8 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 import paramiko
 
+import seo_build
+
 NEW_DIR = Path("new")
 ARTWORKS_DIR = Path("artworks")
 SCREENSHOTS_DIR = Path("screenshots")
@@ -26,7 +28,7 @@ SSH_PORT = 22
 SSH_USER = "root"
 SSH_KEY_PATH = os.path.expanduser("~/.ssh/id_ed25519")
 REMOTE_DIR = "/opt/www/gallery_intarynx_com"
-SYNC_PATHS = ["index.html", "style.css", "js", "artworks.json", "intarynx.jpg", "favicon.ico", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "aperture", "artworks", "screenshots", "thumbs"]
+SYNC_PATHS = ["index.html", "style.css", "js", "artworks.json", "intarynx.jpg", "favicon.ico", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "social.jpg", "robots.txt", "sitemap.xml", "aperture", "artworks", "screenshots", "thumbs"]
 
 # Written on the server by the daily Aperture publish job: the local copies are
 # older, uploading them would remove the latest pieces from the gallery.
@@ -324,6 +326,9 @@ async def main():
 
     print("\n=== Building thumbnails ===")
     build_thumbs()
+
+    print("\n=== Search engine tags ===")
+    seo_build.build_all()
 
     # Commit and push first: what goes to production is always a pushed commit.
     if not git_sync():

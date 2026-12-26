@@ -31,7 +31,7 @@
 
     // Same-origin page stylesheet, preloaded from index.html. It is applied
     // asynchronously so the loader's inline CSS paints immediately.
-    const styles = loadStylesheet('style.css?v=4', 2500);
+    const styles = loadStylesheet('style.css?v=5', 2500);
     // Web font is optional: a failed or slow Google request falls back to the
     // system monospace instead of blocking the reveal.
     const fonts = loadStylesheet(

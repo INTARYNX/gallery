@@ -1,3 +1,4 @@
+const PAGE_TITLE = document.title;
 let artworks = [];
 let filteredArtworks = [];
 let currentIndex = -1;
@@ -280,22 +281,29 @@ function renderGallery() {
     }
     const total = filteredArtworks.length;
     filteredArtworks.forEach((art, idx) => {
-        const card = document.createElement('article');
+        const card = document.createElement('a');
         card.className = 'art-card';
+        card.href = art.url;
         const priority = idx < 2 ? ' fetchpriority="high"' : '';
         card.innerHTML = `
             <div class="art-thumb">
                 <div class="art-thumb-placeholder"></div>
-                <img alt="${art.title}" data-src="${art.thumb}" data-fallback="screenshots/${art.id}.png?v=3"${priority} decoding="async" width="800" height="600">
+                <img data-src="${art.thumb}" data-fallback="screenshots/${art.id}.png?v=3"${priority} decoding="async" width="800" height="600">
             </div>
             <div class="art-info">
                 <div class="art-title">${art.title}</div>
                 <div class="art-index">#${String(total - idx).padStart(3, '0')}</div>
             </div>
         `;
-        card.addEventListener('click', () => openArt(idx));
+        card.addEventListener('click', (event) => {
+            // A new tab opens the artwork's own page.
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            openArt(idx);
+        });
         gallery.appendChild(card);
         const img = card.querySelector('img[data-src]');
+        img.alt = art.description || art.title;
         if (galleryObserver) galleryObserver.observe(img);
         else loadThumb(img);
     });
@@ -362,7 +370,7 @@ function closeArt() {
     currentIndex = -1;
     activeList = null;
     history.replaceState(null, '', window.location.pathname + viewSuffix());
-    document.title = "Intarynx's Gallery - Generative Canvas at the Edge of Algorithms & Aesthetics";
+    document.title = PAGE_TITLE;
     if (window.__pauseBg) window.__pauseBg(false);
 }
 
@@ -389,7 +397,8 @@ function toggleSource() {
 async function loadSource(url) {
     try {
         const r = await fetch(url);
-        currentSource = await r.text();
+        // The artwork's own code, without the tags written by seo_build.py.
+        currentSource = (await r.text()).replace(/<!-- ix-seo-(head|body):start -->[\s\S]*?<!-- ix-seo-\1:end -->\r?\n?/g, '');
         sourceCode.textContent = currentSource;
     } catch { sourceCode.textContent = '// Unable to load source'; }
 }

@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """SEO build for Intarynx's Gallery.
 
-Injects an indexable head + visible text block into every artworks/*.html,
-regenerates the static (crawlable) gallery in index.html, and writes
-sitemap.xml + robots.txt.
+- artworks/*.html: title, description, canonical, sharing tags and structured data in the
+  head; a small link back to the gallery at the end of the body, with the title and the
+  description for screen readers. The artwork itself is never changed: no doctype, no
+  tag and no style is added around it, and the link removes itself inside the gallery's
+  viewer and in the screenshot pipeline (file://).
+- index.html: every canvas as a real link, readable without JavaScript.
+- sitemap.xml and robots.txt.
 
-Idempotent: re-running replaces the previously injected blocks.
+Titles and descriptions come from artworks.json. Idempotent: running it again replaces the
+blocks written before. The pipeline runs it on its own.
 
 Usage:  python seo_build.py
 """
 import html
 import json
 import re
-from datetime import datetime, timezone
+import subprocess
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -23,401 +29,207 @@ INDEX_FILE = ROOT / "index.html"
 
 SITE = "https://gallery.intarynx.com"
 SITE_NAME = "Intarynx's Gallery"
+SUFFIX = "Generative art in JavaScript by Intarynx, running live in your browser."
 
-HEAD_START = "<!-- ix-seo-head:start -->"
-HEAD_END = "<!-- ix-seo-head:end -->"
-BODY_START = "<!-- ix-seo-body:start -->"
-BODY_END = "<!-- ix-seo-body:end -->"
-GAL_START = "<!-- gallery:start -->"
-GAL_END = "<!-- gallery:end -->"
+HEAD = ("<!-- ix-seo-head:start -->", "<!-- ix-seo-head:end -->")
+BODY = ("<!-- ix-seo-body:start -->", "<!-- ix-seo-body:end -->")
 
 
 # -- helpers ---------------------------------------------------------------
 def esc(text: str) -> str:
-    """HTML-escape and force pure ASCII output (numeric entities)."""
+    """HTML-escape, in pure ASCII: some artworks do not declare their encoding."""
     out = html.escape(text, quote=True)
-    return "".join(ch if ord(ch) < 128 else "&#%d;" % ord(ch) for ch in out)
-
-
-def load_artworks():
-    return json.loads(JSON_FILE.read_text(encoding="utf-8"))
+    return "".join(ch if ord(ch) < 128 else f"&#{ord(ch)};" for ch in out)
 
 
 def read_raw(path: Path) -> str:
     return path.read_bytes().decode("utf-8", errors="surrogateescape")
 
 
-def write_raw(path: Path, text: str) -> None:
-    path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
+def write_if_changed(path: Path, text: str) -> bool:
+    data = text.encode("utf-8", errors="surrogateescape")
+    if path.exists() and path.read_bytes().replace(b"\r\n", b"\n") == data.replace(b"\r\n", b"\n"):
+        return False
+    path.write_bytes(data)
+    return True
 
 
-def strip_block(text: str, start: str, end: str) -> str:
-    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
-    return pattern.sub("", text)
+def strip_block(text: str, marks) -> str:
+    return re.sub(re.escape(marks[0]) + r".*?" + re.escape(marks[1]) + r"\r?\n?", "", text, flags=re.S)
 
 
-def generic_description(title: str, total: int) -> str:
-    return (
-        f"{title} is a generative canvas artwork by Intarynx. It runs live in the "
-        f"browser: every frame is computed by code, with no video and no image file. "
-        f"It is one of {total} generative canvases in Intarynx's Gallery."
-    )
+def json_ld(graph) -> str:
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=True)
+    return '<script type="application/ld+json">' + data.replace("<", "\\u003c") + "</script>"
 
 
-# -- head / body blocks ----------------------------------------------------
-def head_block(art_id: str, title: str, desc: str, shot: bool) -> str:
+# -- artworks --------------------------------------------------------------
+def head_block(art_id: str, title: str, desc: str) -> str:
     url = f"{SITE}/artworks/{art_id}.html"
-    img = f"{SITE}/screenshots/{art_id}.png" if shot else f"{SITE}/intarynx.jpg"
-    graph = {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "VisualArtwork",
-                "name": title,
-                "url": url,
-                "image": img,
-                "description": desc,
-                "artform": "Generative art",
-                "artMedium": "JavaScript, HTML5 canvas",
-                "creator": {
-                    "@type": "Person",
-                    "name": "Intarynx",
-                    "url": f"{SITE}/",
-                },
-                "isPartOf": {
-                    "@type": "CollectionPage",
-                    "name": SITE_NAME,
-                    "url": f"{SITE}/",
-                },
-            },
-            {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                    {
-                        "@type": "ListItem",
-                        "position": 1,
-                        "name": SITE_NAME,
-                        "item": f"{SITE}/",
-                    },
-                    {"@type": "ListItem", "position": 2, "name": title, "item": url},
-                ],
-            },
-        ],
-    }
-    ld = json.dumps(graph, ensure_ascii=True, indent=2)
-    t = esc(title)
-    d = esc(desc)
-    return f"""{HEAD_START}
-<title>{t} &mdash; generative canvas by Intarynx</title>
+    shot = (SCREENSHOTS_DIR / f"{art_id}.png").exists()
+    img = f"{SITE}/screenshots/{art_id}.png" if shot else f"{SITE}/social.jpg"
+    full = f"{desc} {SUFFIX}"
+    t, d = esc(f"{title}: generative art by Intarynx"), esc(full)
+    ld = json_ld([
+        {
+            "@type": "VisualArtwork", "name": title, "url": url, "image": img, "description": full,
+            "artform": "Generative art", "artMedium": "JavaScript, HTML canvas",
+            "creator": {"@type": "Person", "name": "Intarynx", "url": "https://www.intarynx.com/"},
+            "isPartOf": {"@type": "CollectionPage", "name": SITE_NAME, "url": f"{SITE}/"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": title, "item": url},
+            ],
+        },
+    ])
+    return f"""{HEAD[0]}
+<title>{t}</title>
 <meta name="description" content="{d}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<meta name="author" content="Intarynx">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
-<meta property="og:title" content="{t} &mdash; generative canvas by Intarynx">
+<meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
 <meta property="og:image" content="{img}">
-<meta property="og:image:alt" content="{t} &mdash; generative canvas artwork by Intarynx">
+<meta property="og:image:alt" content="{esc(desc)}">
 <meta property="og:site_name" content="{esc(SITE_NAME)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{t} &mdash; generative canvas by Intarynx">
-<meta name="twitter:description" content="{d}">
-<meta name="twitter:image" content="{img}">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">
 {ld}
-</script>
-{HEAD_END}"""
+{HEAD[1]}
+"""
 
 
-BODY_CSS = """
-
-/* ── Size system ── */
-:root{
---sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;
---fs-bar:12px;--fs-title:16px;--fs-desc:11px;--fs-link:12px;
---bar-pad:8px 12px;--bar-gap:14px;--bar-thumb-w:56px;--bar-thumb-h:42px;
---bar-close:26px;--bar-rule:2px;--bar-max-desc:78ch;--bar-max-title:80%;
---bar-line-clamp:2;--bar-stretch:1.25
-}
-#ix-seo-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;
-align-items:center;gap:var(--bar-gap);background:#fff;color:#000;border-top:var(--bar-rule) solid #000;
-padding:var(--bar-pad);font-family:'Courier New',Courier,monospace;font-size:var(--fs-bar);line-height:1.35}
-#ix-seo-bar *{box-sizing:border-box}
-#ix-seo-bar .ix-bar-thumb{width:var(--bar-thumb-w);height:var(--bar-thumb-h);object-fit:cover;border:var(--bar-rule) solid #000;
-flex:0 0 auto;background:#eee;display:block}
-#ix-seo-bar .ix-bar-text{flex:1 1 auto;min-width:0}
-#ix-seo-bar .ix-bar-title{margin:0;font-family:'Helvetica Neue',Arial,sans-serif;
-font-weight:800;font-size:var(--fs-title);letter-spacing:.02em;text-transform:uppercase;
-transform:scaleX(var(--bar-stretch));transform-origin:left center;white-space:nowrap;overflow:hidden;
-text-overflow:ellipsis;max-width:var(--bar-max-title)}
-#ix-seo-bar .ix-bar-desc{margin:var(--sp-1) 0 0;font-size:var(--fs-desc);color:#000;max-width:var(--bar-max-desc);
-overflow:hidden;display:-webkit-box;-webkit-line-clamp:var(--bar-line-clamp);-webkit-box-orient:vertical}
-#ix-seo-bar .ix-bar-link{flex:0 0 auto;color:#000;text-decoration:underline;
-font-weight:700;white-space:nowrap}
-#ix-seo-bar .ix-bar-close{flex:0 0 auto;background:#fff;color:#000;border:var(--bar-rule) solid #000;
-width:var(--bar-close);height:var(--bar-close);font-size:var(--fs-bar);line-height:1;cursor:pointer;padding:0}
-#ix-seo-bar .ix-bar-close:hover{background:#000;color:#fff}
-@media (max-width:600px){#ix-seo-bar .ix-bar-thumb{display:none}
-#ix-seo-bar .ix-bar-title{font-size:var(--fs-bar)}}
-""".strip()
+LINK_CSS = (
+    "all:initial;position:fixed;left:10px;bottom:10px;z-index:2147483000;padding:7px 10px;"
+    "font:700 12px/1 'Courier New',monospace;color:#fff;background:rgba(0,0,0,.6);"
+    "opacity:.7;cursor:pointer;text-decoration:none"
+)
+READER_CSS = (
+    "all:initial;position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;"
+    "clip-path:inset(50%);white-space:nowrap"
+)
 
 
-def bar_html(art_id: str, title: str, desc: str, shot: bool) -> str:
-    t = esc(title)
-    d = esc(desc)
-    thumb = (
-        f'<img class="ix-bar-thumb" src="/screenshots/{art_id}.png" '
-        f'alt="{t} &mdash; generative canvas artwork by Intarynx" '
-        f'width="800" height="600" loading="lazy">'
-        if shot
-        else ""
-    )
+def body_block(title: str, desc: str) -> str:
     return (
-        f'<aside id="ix-seo-bar" class="ix-bar" aria-label="About this artwork">'
-        f"{thumb}"
-        f'<div class="ix-bar-text"><h1 class="ix-bar-title">{t}</h1>'
-        f'<p class="ix-bar-desc">{d}</p></div>'
-        f'<a class="ix-bar-link" href="{SITE}/">&larr; All works</a>'
-        f'<button class="ix-bar-close" type="button" aria-label="Hide this bar">&times;</button>'
-        f"</aside>"
+        f'{BODY[0]}\n<aside id="ix-about" lang="en" style="all:initial;position:fixed" aria-label="About this artwork">'
+        f'<div style="{READER_CSS}"><h1>{esc(title)}</h1><p>{esc(desc)} {SUFFIX}</p></div>'
+        f'<a href="/#canvases" style="{LINK_CSS}">&larr; {esc(SITE_NAME)}</a></aside>'
+        "<script>if(window.top!==window||location.protocol==='file:')"
+        f"document.getElementById('ix-about').remove();</script>\n{BODY[1]}\n"
     )
 
 
-def body_block(art_id: str, title: str, desc: str, shot: bool, guard: bool) -> str:
-    guard_js = ""
-    if guard:
-        # \/ keeps a literal </script> from closing the inline script element
-        head_html = json.dumps(head_block(art_id, title, desc, shot)).replace(
-            "</script>", "<\\/script>"
-        )
-        bar_json = json.dumps(bar_html(art_id, title, desc, shot))
-        guard_js = f"""
-<script>
-/* Some artworks rewrite body/head at runtime; restore the SEO blocks if wiped. */
-(function(){{
-  var HEAD_HTML={head_html}, BAR_HTML={bar_json};
-  function bind(){{
-    var b=document.getElementById('ix-seo-bar');if(!b)return;
-    var c=b.querySelector('.ix-bar-close');
-    if(c)c.onclick=function(){{b.style.display='none';}};
-  }}
-  function ensure(){{
-    if(document.head && !document.querySelector('link[rel="canonical"]')){{
-      var d=document.createElement('div');d.innerHTML=HEAD_HTML;
-      while(d.firstChild)document.head.appendChild(d.firstChild);
-    }}
-    if(document.body && !document.getElementById('ix-seo-bar')){{
-      var w=document.createElement('div');w.innerHTML=BAR_HTML;
-      while(w.firstChild)document.body.appendChild(w.firstChild);
-      bind();
-    }}
-  }}
-  bind();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);
-  ensure();
-  window.addEventListener('load',ensure);
-}})();
-</script>"""
-    return f"""{BODY_START}
-<style>{BODY_CSS}</style>
-{bar_html(art_id, title, desc, shot)}
-<script>
-/* Hide the info bar in automated captures (screenshot pipeline). */
-(function(){{
-  var b=document.getElementById('ix-seo-bar');if(!b)return;
-  if(navigator.webdriver||window.parent!==window){{b.style.display='none';return;}}
-  var c=b.querySelector('.ix-bar-close');
-  if(c)c.addEventListener('click',function(){{b.style.display='none';}});
-}})();
-</script>{guard_js}
-{BODY_END}"""
+def inject(path: Path, title: str, desc: str) -> bool:
+    text = strip_block(strip_block(read_raw(path), HEAD), BODY)
+    eol = "\r\n" if "\r\n" in text else "\n"
 
-
-# -- injection -------------------------------------------------------------
-BODYISH = re.compile(r"<(canvas|div|img|svg|main|section|video|iframe)\b", re.I)
-
-
-def inject(path: Path, art_id: str, title: str, desc: str, shot: bool) -> bool:
-    original = read_raw(path)
-    text = original
-
-    text = strip_block(text, HEAD_START, HEAD_END)
-    text = strip_block(text, BODY_START, BODY_END)
-    text = re.sub(r"<title>.*?</title>", "", text, flags=re.S | re.I)
-
-    if not re.match(r"\s*<!doctype", text, re.I):
-        text = "<!DOCTYPE html>\n" + text
-
-    m = re.search(r"<html\b[^>]*>", text, re.I)
-    if m:
-        tag = m.group(0)
-        if "lang=" not in tag.lower():
-            text = text[: m.start()] + tag[:-1] + ' lang="en">' + text[m.end() :]
+    # Head: after the encoding and the viewport, where the page's own title was.
+    end = re.search(r"</head>", text, re.I)
+    if end:
+        head = re.sub(r"[ \t]*<title\b[^>]*>.*?</title>[ \t]*(\r?\n)?", "", text[: end.start()], flags=re.S | re.I)
+        text, at = head + text[end.start():], len(head)
     else:
-        doctype_end = text.index(">") + 1
-        text = (
-            text[:doctype_end]
-            + "\n<html lang=\"en\">\n<head>\n</head>\n<body>\n"
-            + text[doctype_end:].lstrip("\n")
-            + "\n</body>\n</html>"
-        )
+        # No head tag: the parser opens it for whatever comes first after these.
+        m = re.match(r"\s*(<!doctype[^>]*>)?\s*(<html\b[^>]*>)?\s*(<head\b[^>]*>)?\s*(<meta\b[^>]*>\s*)*", text, re.I)
+        at = m.end()
+        text = text[:at] + re.sub(r"<title\b[^>]*>.*?</title>", "", text[at:], count=1, flags=re.S | re.I)
+    art_id = path.stem
+    text = text[:at] + head_block(art_id, title, desc).replace("\n", eol) + text[at:]
 
-    if not re.search(r"<head\b", text, re.I):
-        m = re.search(r"<html\b[^>]*>", text, re.I)
-        pos = m.end()
-        if re.search(r"<body\b", text, re.I):
-            text = text[:pos] + "\n<head>\n</head>" + text[pos:]
-        else:
-            m2 = BODYISH.search(text, pos)
-            if m2:
-                p = m2.start()
-                text = (
-                    text[:pos]
-                    + "\n<head>\n</head>\n<body>\n"
-                    + text[pos:p]
-                    + "\n"
-                    + text[p:]
-                    + "\n</body>"
-                )
-            else:
-                text = text[:pos] + "\n<head>\n</head>\n<body>\n" + text[pos:] + "\n</body>"
-
-    if re.search(r"<html\b", text, re.I) and not re.search(r"</html>", text, re.I):
-        text = text.rstrip() + "\n</html>\n"
-
-    head = head_block(art_id, title, desc, shot)
-    text = re.sub(r"</head>", lambda _m: head + "\n</head>", text, count=1, flags=re.I)
-
-    needs_guard = bool(re.search(r"(body|head)\.innerHTML", text))
-    body = body_block(art_id, title, desc, shot, needs_guard)
-    m = re.search(r"</body>", text, re.I)
-    if m:
-        text = text[: m.start()] + body + "\n" + text[m.start() :]
-    else:
-        m = re.search(r"</html>", text, re.I)
-        if m:
-            text = text[: m.start()] + body + "\n" + text[m.start() :]
-        else:
-            text = text.rstrip() + "\n" + body + "\n"
-
-    if text != original:
-        write_raw(path, text)
-        return True
-    return False
+    ends = [m.start() for m in re.finditer(r"</body>", text, re.I)] or [m.start() for m in re.finditer(r"</html>", text, re.I)]
+    at = ends[-1] if ends else len(text)
+    text = text[:at] + body_block(title, desc).replace("\n", eol) + text[at:]
+    return write_if_changed(path, text)
 
 
-# -- index gallery + sitemap + robots --------------------------------------
-def build_index_gallery(artworks) -> bool:
-    if not INDEX_FILE.exists():
-        return False
+# -- index, sitemap, robots ------------------------------------------------
+def fill(text: str, name: str, content: str) -> str:
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    if start not in text or end not in text:
+        raise RuntimeError(f"index.html: the {name} marks are missing")
+    return re.sub(re.escape(start) + r".*?" + re.escape(end), lambda _m: f"{start}{content}{end}", text, flags=re.S)
+
+
+def build_index(artworks) -> bool:
+    canvases = [a for a in artworks if a["id"] != "aperture"]
+    total = len(canvases)
+    cards = "\n".join(
+        f'<a class="art-card" href="artworks/{a["id"]}.html"><div class="art-thumb">'
+        f'<img src="thumbs/{a["id"]}.webp?v=3" alt="{esc(a["description"])}" width="800" height="600" loading="lazy" decoding="async"></div>'
+        f'<div class="art-info"><div class="art-title">{esc(a["title"])}</div><div class="art-index">#{total - i:03d}</div></div></a>'
+        for i, a in enumerate(canvases)
+    )
+    ld = json_ld([
+        {"@type": "WebSite", "name": SITE_NAME, "url": f"{SITE}/", "inLanguage": "en"},
+        {
+            "@type": "CollectionPage", "name": SITE_NAME, "url": f"{SITE}/", "image": f"{SITE}/social.jpg",
+            "creator": {
+                "@type": "Person", "name": "Intarynx", "url": "https://www.intarynx.com/", "image": f"{SITE}/intarynx.jpg",
+                "jobTitle": "Generative Artist", "sameAs": ["https://bsky.app/profile/intarynx.bsky.social"],
+                "knowsAbout": ["Generative Art", "Creative Coding", "Algorithmic Art", "Canvas Art"],
+            },
+            "mainEntity": {
+                "@type": "ItemList", "numberOfItems": total,
+                "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "name": a["title"], "url": f'{SITE}/artworks/{a["id"]}.html'}
+                    for i, a in enumerate(canvases)
+                ],
+            },
+        },
+    ])
     text = read_raw(INDEX_FILE)
-    if GAL_START not in text:
-        return False
-    total = len(artworks)
-    cards = []
-    for idx, art in enumerate(artworks):
-        art_id = art["id"]
-        title = art["title"]
-        n = total - idx
-        shot = (SCREENSHOTS_DIR / f"{art_id}.png").exists()
-        img = (
-            f'<img src="screenshots/{art_id}.png" alt="{esc(title)} &mdash; generative '
-            f'canvas by Intarynx" width="800" height="600" loading="lazy" decoding="async">'
-            if shot
-            else '<span class="art-thumb-empty">No preview</span>'
-        )
-        cards.append(
-            f'<a class="art-card" href="artworks/{art_id}.html" data-id="{art_id}" '
-            f'data-title="{esc(title.lower())}">'
-            f'<span class="art-thumb">{img}</span>'
-            f'<span class="art-info"><span class="art-title">{esc(title)}</span>'
-            f'<span class="art-index">#{n:03d}</span></span></a>'
-        )
-    block = GAL_START + "\n" + "\n".join(cards) + "\n" + GAL_END
-    new = re.sub(
-        re.escape(GAL_START) + r".*?" + re.escape(GAL_END),
-        lambda _m: block,
-        text,
-        flags=re.S,
-    )
-    if new != text:
-        write_raw(INDEX_FILE, new)
-        return True
-    return False
+    text = fill(text, "gallery", f"\n{cards}\n")
+    text = fill(text, "total", str(total))
+    text = fill(text, "ld", f"\n{ld}\n")
+    # Rounded down, so that search results stay true as the gallery grows.
+    text = re.sub(r"\b\d+\+ generative", f"{total // 10 * 10}+ generative", text)
+    return write_if_changed(INDEX_FILE, text)
+
+
+def last_changes() -> dict:
+    """Date of the last commit of each file; today for what is not committed yet."""
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout
+    dates, day = {}, ""
+    for line in git("log", "--format=@%cs", "--name-only", "--", "artworks", "index.html").splitlines():
+        if line.startswith("@"):
+            day = line[1:]
+        elif line:
+            dates.setdefault(line, day)
+    for line in git("status", "--porcelain", "-uall", "--", "artworks", "index.html").splitlines():
+        dates[line[3:].strip('"')] = date.today().isoformat()
+    return dates
 
 
 def build_sitemap(artworks) -> None:
-    def lastmod(p: Path) -> str:
-        ts = datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc)
-        return ts.strftime("%Y-%m-%d")
-
-    urls = [
-        "  <url>\n    <loc>" + SITE + "/</loc>\n"
-        "    <lastmod>" + lastmod(INDEX_FILE) + "</lastmod>\n"
-        "    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>"
-    ]
-    for art in artworks:
-        p = ARTWORKS_DIR / f"{art['id']}.html"
-        if not p.exists():
-            continue
-        urls.append(
-            "  <url>\n    <loc>" + SITE + "/artworks/" + art["id"] + ".html</loc>\n"
-            "    <lastmod>" + lastmod(p) + "</lastmod>\n"
-            "    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
-        )
-    xml = (
+    dates = last_changes()
+    today = date.today().isoformat()
+    rows = [(f"{SITE}/", "index.html")] + [(f'{SITE}/artworks/{a["id"]}.html', f'artworks/{a["id"]}.html') for a in artworks]
+    xml = "\n".join(f"  <url><loc>{url}</loc><lastmod>{dates.get(path, today)}</lastmod></url>" for url, path in rows)
+    write_if_changed(ROOT / "sitemap.xml", (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(urls)
-        + "\n</urlset>\n"
-    )
-    (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
-
-
-def build_robots() -> None:
-    (ROOT / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n",
-        encoding="utf-8",
-    )
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + xml + "\n</urlset>\n"
+    ))
+    write_if_changed(ROOT / "robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 
 
 # -- main ------------------------------------------------------------------
-def build_all(verbose: bool = True) -> dict:
-    artworks = load_artworks()
-    total = len(artworks)
+def build_all() -> int:
+    artworks = [a for a in json.loads(JSON_FILE.read_text(encoding="utf-8")) if (ARTWORKS_DIR / f'{a["id"]}.html').exists()]
     changed = 0
-    missing_shots = []
     for art in artworks:
-        art_id = art["id"]
-        path = ARTWORKS_DIR / f"{art_id}.html"
-        if not path.exists():
-            continue
-        title = art["title"]
-        desc = art.get("description") or generic_description(title, total)
-        shot = (SCREENSHOTS_DIR / f"{art_id}.png").exists()
-        if not shot:
-            missing_shots.append(art_id)
-        if inject(path, art_id, title, desc, shot):
-            changed += 1
-    index_changed = build_index_gallery(artworks)
+        if not art.get("description"):
+            print(f'[SEO] {art["id"]}: no description in artworks.json, a generic one is used')
+            art["description"] = f'{art["title"]}, a generative canvas.'
+        changed += inject(ARTWORKS_DIR / f'{art["id"]}.html', art["title"], art["description"])
+    index = build_index(artworks)
     build_sitemap(artworks)
-    build_robots()
-    report = {
-        "artworks": total,
-        "injected_or_updated": changed,
-        "index_gallery_updated": index_changed,
-        "missing_screenshots": missing_shots,
-    }
-    if verbose:
-        print(f"[SEO] {total} artworks, {changed} files updated")
-        print(f"[SEO] index gallery updated: {index_changed}")
-        print("[SEO] sitemap.xml + robots.txt written")
-        if missing_shots:
-            print("[SEO] missing screenshots: " + ", ".join(missing_shots))
-    return report
+    print(f"[SEO] {len(artworks)} artworks, {changed} page(s) rewritten, index {'rewritten' if index else 'unchanged'}")
+    return changed
 
 
 if __name__ == "__main__":
