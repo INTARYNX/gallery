@@ -5,6 +5,7 @@ import shutil
 import asyncio
 import subprocess
 from datetime import datetime
+from fnmatch import fnmatch
 from pathlib import Path
 from playwright.async_api import async_playwright
 import paramiko
@@ -26,6 +27,10 @@ SSH_USER = "root"
 SSH_KEY_PATH = os.path.expanduser("~/.ssh/id_ed25519")
 REMOTE_DIR = "/opt/www/gallery_intarynx_com"
 SYNC_PATHS = ["index.html", "style.css", "js", "artworks.json", "intarynx.jpg", "favicon.ico", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "aperture", "artworks", "screenshots", "thumbs"]
+
+# Written on the server by the daily Aperture publish job: the local copies are
+# older, uploading them would remove the latest pieces from the gallery.
+SERVER_OWNED = ["aperture/published.json", "thumbs/aperture-*.webp"]
 
 # ── Git config ──
 GIT_ENABLED = True
@@ -167,7 +172,8 @@ def local_files():
             for child in sorted(local.rglob("*")):
                 if child.is_file():
                     files.append((child, entry + "/" + child.relative_to(local).as_posix()))
-    return files
+    return [(local, rel) for local, rel in files
+            if not any(fnmatch(rel, pattern) for pattern in SERVER_OWNED)]
 
 
 def local_sha256(path: Path) -> str:
