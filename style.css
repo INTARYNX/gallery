@@ -88,7 +88,7 @@ h1 {
 }
 
 .subtitle {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: #555;
@@ -138,7 +138,7 @@ h1 {
     outline: none;
 }
 
-.search-input::placeholder { color: #999; }
+.search-input::placeholder { color: #6b6b6b; }
 
 .search-icon {
     position: absolute;
@@ -156,8 +156,8 @@ h1 {
     top: 50%;
     transform: translateY(-50%);
     font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 11px;
-    color: #999;
+    font-size: 12px;
+    color: #6b6b6b;
     letter-spacing: 0.08em;
     pointer-events: none;
     background: #fff;
@@ -257,9 +257,9 @@ h1 {
     align-items: center;
     justify-content: center;
     padding: 0 10px;
-    color: #666;
+    color: #595959;
     font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.15em;
     text-transform: uppercase;
     text-align: center;
@@ -303,8 +303,8 @@ h1 {
 
 .art-index {
     font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 10px;
-    color: #999;
+    font-size: 12px;
+    color: #6b6b6b;
     letter-spacing: 0.1em;
     flex-shrink: 0;
 }
@@ -315,7 +315,7 @@ h1 {
     text-align: center;
     font-family: 'JetBrains Mono', 'Courier New', monospace;
     font-size: 13px;
-    color: #999;
+    color: #6b6b6b;
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }
@@ -339,11 +339,11 @@ h1 {
 .view-tab.active { background: #000; color: #fff; }
 .view-tab:not(.active):hover { background: #f0f0f0; }
 .view-tab:focus-visible { outline: 3px solid #000; outline-offset: -3px; }
-.view-tab .view-count { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.6; }
+.view-tab .view-count { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.6; }
 .view-meta {
     display: flex; align-items: center; padding: 0 18px; min-width: 0;
-    font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px;
-    letter-spacing: 0.12em; text-transform: uppercase; color: #666;
+    font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #595959;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .view-meta:empty { display: none; }
@@ -368,7 +368,7 @@ h1 {
     color: #fff;
 }
 .aperture-detail {
-    font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px;
     letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); min-height: 1em;
 }
 .aperture-archive { margin-top: 24px; }
@@ -376,7 +376,7 @@ h1 {
 .aperture-archive-head {
     display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 8px 12px;
     background: #fff; border: 2px solid #000;
-    font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 10px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px;
     letter-spacing: 0.14em; text-transform: uppercase; color: #555;
 }
 .aperture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
@@ -422,7 +422,7 @@ footer {
     z-index: 10;
     text-align: center;
     padding: 10px 16px;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
     letter-spacing: 0.1em;
     background: #fff;
@@ -526,10 +526,10 @@ html.modal-open, body.modal-open { overflow: hidden; }
 }
 .source-header span {
     font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 11px; color: #888;
+    font-size: 12px; color: #a0a0a0;
     text-transform: uppercase; letter-spacing: 0.1em;
 }
-.copy-btn { font-size: 11px; padding: 4px 10px; }
+.copy-btn { font-size: 12px; padding: 4px 10px; }
 
 .source-code {
     padding: 18px;
